@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Periodic Table Carousel</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-bg: #ddf4ff;
+      --focus: #0969da;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-bg: #1f2d3d;
+        --focus: #58a6ff;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    input[type="search"] {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      width: 200px;
+    }
+
+    button {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input:focus-visible,
+    button:focus-visible,
+    .carousel-item:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      overflow: hidden;
+    }
+
+    .carousel-wrapper {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .carousel-list {
+      flex: 1;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      padding: 0.5rem;
+      list-style: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-list {
+        scroll-behavior: auto;
+      }
+    }
+
+    .carousel-item {
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.25rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .carousel-item:hover {
+      background: var(--surface);
+    }
+
+    .carousel-item[aria-selected="true"] {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+    }
+
+    .item-number {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      width: 2rem;
+    }
+
+    .item-symbol {
+      font-size: 1.125rem;
+      font-weight: 700;
+      width: 2.25rem;
+    }
+
+    .item-name {
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    .detail-panel {
+      padding: 2rem 2.5rem;
+      overflow-y: auto;
+      max-width: 720px;
+    }
+
+    .element-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .element-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 88px;
+      height: 88px;
+      padding: 0.5rem 0.625rem;
+      border: 2px solid var(--text);
+      border-radius: 8px;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .tile-symbol {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .element-title h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .element-category {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .summary {
+      font-size: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .spec-card {
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .spec-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .spec-value {
+      font-size: 1rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (max-width: 680px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 220px 1fr;
+      }
+      .carousel-wrapper {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .detail-panel {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Periodic Table Carousel</h1>
+    <div class="controls">
+      <label for="search-input" class="sr-only">Filter by name, symbol, or atomic number</label>
+      <input id="search-input" type="search" placeholder="Search element or #..." autocomplete="off" />
+      <button id="prev-btn" type="button" aria-label="Previous element">&uarr; Prev</button>
+      <button id="next-btn" type="button" aria-label="Next element">&darr; Next</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="carousel-wrapper" aria-label="Elements in atomic number order">
+      <ul id="carousel-list" class="carousel-list" role="listbox" tabindex="0"></ul>
+    </nav>
+
+    <section id="detail-panel" class="detail-panel" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const ELEMENTS = [
+      { n: 1, s: "H", name: "Hydrogen", mass: "1.008", cat: "Reactive nonmetal", phase: "Gas", group: 1, period: 1, config: "1s1", desc: "Lightest and most abundant chemical element in the universe, forming water and organic compounds." },
+      { n: 2, s: "He", name: "Helium", mass: "4.0026", cat: "Noble gas", phase: "Gas", group: 18, period: 1, config: "1s2", desc: "Colorless, odorless inert gas with the lowest boiling point of all elements." },
+      { n: 3, s: "Li", name: "Lithium", mass: "6.94", cat: "Alkali metal", phase: "Solid", group: 1, period: 2, config: "[He] 2s1", desc: "Soft, silvery-white metal and the least dense solid element, widely used in rechargeable batteries." },
+      { n: 4, s: "Be", name: "Beryllium", mass: "9.0122", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 2, config: "[He] 2s2", desc: "Lightweight, rigid metal used in aerospace alloys and X-ray windows." },
+      { n: 5, s: "B", name: "Boron", mass: "10.81", cat: "Metalloid", phase: "Solid", group: 13, period: 2, config: "[He] 2s2 2p1", desc: "Metalloid essential for plant cell walls and used in borosilicate glass and ceramics." },
+      { n: 6, s: "C", name: "Carbon", mass: "12.011", cat: "Reactive nonmetal", phase: "Solid", group: 14, period: 2, config: "[He] 2s2 2p2", desc: "Tetravalent nonmetal capable of forming vast chains of molecules; the chemical basis of all known life." },
+      { n: 7, s: "N", name: "Nitrogen", mass: "14.007", cat: "Reactive nonmetal", phase: "Gas", group: 15, period: 2, config: "[He] 2s2 2p3", desc: "Makes up 78% of Earth's atmosphere and is a core component of amino acids and DNA." },
+      { n: 8, s: "O", name: "Oxygen", mass: "15.999", cat: "Reactive nonmetal", phase: "Gas", group: 16, period: 2, config: "[He] 2s2 2p4", desc: "Highly reactive nonmetal essential for cellular respiration and combustion." },
+      { n: 9, s: "F", name: "Fluorine", mass: "18.998", cat: "Reactive nonmetal", phase: "Gas", group: 17, period: 2, config: "[He] 2s2 2p5", desc: "Most electronegative and chemically reactive of all elements." },
+      { n: 10, s: "Ne", name: "Neon", mass: "20.180", cat: "Noble gas", phase: "Gas", group: 18, period: 2, config: "[He] 2s2 2p6", desc: "Inert noble gas that emits a bright reddish-orange glow when electrically excited." },
+      { n: 11, s: "Na", name: "Sodium", mass: "22.990", cat: "Alkali metal", phase: "Solid", group: 1, period: 3, config: "[Ne] 3s1", desc: "Highly reactive soft metal essential for nerve impulse transmission in animals." },
+      { n: 12, s: "Mg", name: "Magnesium", mass: "24.305", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 3, config: "[Ne] 3s2", desc: "Light structural metal and the central atom in chlorophyll molecules." },
+      { n: 13, s: "Al", name: "Aluminium", mass: "26.982", cat: "Post-transition metal", phase: "Solid", group: 13, period: 3, config: "[Ne] 3s2 3p1", desc: "Most abundant metal in Earth's crust, prized for low density and corrosion resistance." },
+      { n: 14, s: "Si", name: "Silicon", mass: "28.085", cat: "Metalloid", phase: "Solid", group: 14, period: 3, config: "[Ne] 3s2 3p2", desc: "Semiconductor material foundational to modern integrated circuits and computer chips." },
+      { n: 15, s: "P", name: "Phosphorus", mass: "30.974", cat: "Reactive nonmetal", phase: "Solid", group: 15, period: 3, config: "[Ne] 3s2 3p3", desc: "Vital element in DNA, RNA, ATP energy transfer, and bone mineral." },
+      { n: 16, s: "S", name: "Sulfur", mass: "32.06", cat: "Reactive nonmetal", phase: "Solid", group: 16, period: 3, config: "[Ne] 3s2 3p4", desc: "Bright yellow crystalline nonmetal used in sulfuric acid production and vulcanized rubber." },
+      { n: 17, s: "Cl", name: "Chlorine", mass: "35.45", cat: "Reactive nonmetal", phase: "Gas", group: 17, period: 3, config: "[Ne] 3s2 3p5", desc: "Yellow-green halogen gas widely used in water purification and PVC manufacturing." },
+      { n: 18, s: "Ar", name: "Argon", mass: "39.948", cat: "Noble gas", phase: "Gas", group: 18, period: 3, config: "[Ne] 3s2 3p6", desc: "Third most abundant gas in Earth's atmosphere, used as an inert shielding gas in welding." },
+      { n: 19, s: "K", name: "Potassium", mass: "39.098", cat: "Alkali metal", phase: "Solid", group: 1, period: 4, config: "[Ar] 4s1", desc: "Soft reactive alkali metal critical for fluid balance and cellular function." },
+      { n: 20, s: "Ca", name: "Calcium", mass: "40.078", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 4, config: "[Ar] 4s2", desc: "Essential mineral for bones, teeth, muscle contraction, and Portland cement." },
+      { n: 21, s: "Sc", name: "Scandium", mass: "44.956", cat: "Transition metal", phase: "Solid", group: 3, period: 4, config: "[Ar] 3d1 4s2", desc: "Silvery transition metal used in high-strength aluminium-scandium aerospace alloys." },
+      { n: 22, s: "Ti", name: "Titanium", mass: "47.867", cat: "Transition metal", phase: "Solid", group: 4, period: 4, config: "[Ar] 3d2 4s2", desc: "Strong, low-density, biocompatible metal resistant to seawater and chlorine corrosion." },
+      { n: 23, s: "V", name: "Vanadium", mass: "50.942", cat: "Transition metal", phase: "Solid", group: 5, period: 4, config: "[Ar] 3d3 4s2", desc: "Ductile transition metal primarily used to produce high-speed tool steels." },
+      { n: 24, s: "Cr", name: "Chromium", mass: "51.996", cat: "Transition metal", phase: "Solid", group: 6, period: 4, config: "[Ar] 3d5 4s1", desc: "Hard, lustrous metal that gives stainless steel its resistance to tarnishing." },
+      { n: 25, s: "Mn", name: "Manganese", mass: "54.938", cat: "Transition metal", phase: "Solid", group: 7, period: 4, config: "[Ar] 3d5 4s2", desc: "Essential industrial alloy metal used to remove oxygen and sulfur during steelmaking." },
+      { n: 26, s: "Fe", name: "Iron", mass: "55.845", cat: "Transition metal", phase: "Solid", group: 8, period: 4, config: "[Ar] 3d6 4s2", desc: "Most common element on Earth by mass, forming the planet's core and hemoglobin in blood." },
+      { n: 27, s: "Co", name: "Cobalt", mass: "58.933", cat: "Transition metal", phase: "Solid", group: 9, period: 4, config: "[Ar] 3d7 4s2", desc: "Ferromagnetic metal used in lithium-ion battery cathodes, superalloys, and blue pigments." },
+      { n: 28, s: "Ni", name: "Nickel", mass: "58.693", cat: "Transition metal", phase: "Solid", group: 10, period: 4, config: "[Ar] 3d8 4s2", desc: "Corrosion-resistant metal used in coins, rechargeable batteries, and stainless steel." },
+      { n: 29, s: "Cu", name: "Copper", mass: "63.546", cat: "Transition metal", phase: "Solid", group: 11, period: 4, config: "[Ar] 3d10 4s1", desc: "Ductile reddish-orange metal with very high thermal and electrical conductivity." },
+      { n: 30, s: "Zn", name: "Zinc", mass: "65.38", cat: "Transition metal", phase: "Solid", group: 12, period: 4, config: "[Ar] 3d10 4s2", desc: "Used to galvanize steel against rust and as an essential enzymatic trace mineral." },
+      { n: 31, s: "Ga", name: "Gallium", mass: "69.723", cat: "Post-transition metal", phase: "Solid", group: 13, period: 4, config: "[Ar] 3d10 4s2 4p1", desc: "Soft metal that melts just above room temperature (29.76 °C); used in LEDs and semiconductors." },
+      { n: 32, s: "Ge", name: "Germanium", mass: "72.630", cat: "Metalloid", phase: "Solid", group: 14, period: 4, config: "[Ar] 3d10 4s2 4p2", desc: "Lustrous metalloid used in fiber-optic systems, infrared optics, and early transistors." },
+      { n: 33, s: "As", name: "Arsenic", mass: "74.922", cat: "Metalloid", phase: "Solid", group: 15, period: 4, config: "[Ar] 3d10 4s2 4p3", desc: "Metalloid used in gallium arsenide semiconductors and lead-acid battery alloys." },
+      { n: 34, s: "Se", name: "Selenium", mass: "78.971", cat: "Reactive nonmetal", phase: "Solid", group: 16, period: 4, config: "[Ar] 3d10 4s2 4p4", desc: "Photoconductive nonmetal used in glass decolorizing, solar cells, and antioxidant enzymes." },
+      { n: 35, s: "Br", name: "Bromine", mass: "79.904", cat: "Reactive nonmetal", phase: "Liquid", group: 17, period: 4, config: "[Ar] 3d10 4s2 4p5", desc: "Fuming red-brown liquid at room temperature—one of only two liquid elements at STP." },
+      { n: 36, s: "Kr", name: "Krypton", mass: "83.798", cat: "Noble gas", phase: "Gas", group: 18, period: 4, config: "[Ar] 3d10 4s2 4p6", desc: "Colorless noble gas used in high-efficiency fluorescent lamps and photographic flashes." },
+      { n: 37, s: "Rb", name: "Rubidium", mass: "85.468", cat: "Alkali metal", phase: "Solid", group: 1, period: 5, config: "[Kr] 5s1", desc: "Soft, very reactive alkali metal used in atomic clocks and specialty glass." },
+      { n: 38, s: "Sr", name: "Strontium", mass: "87.62", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 5, config: "[Kr] 5s2", desc: "Alkaline earth metal that burns with a crimson flame, used in fireworks and ferrite magnets." },
+      { n: 39, s: "Y", name: "Yttrium", mass: "88.906", cat: "Transition metal", phase: "Solid", group: 3, period: 5, config: "[Kr] 4d1 5s2", desc: "Transition metal used in LED phosphors, YAG lasers, and high-temperature superconductors." },
+      { n: 40, s: "Zr", name: "Zirconium", mass: "91.224", cat: "Transition metal", phase: "Solid", group: 4, period: 5, config: "[Kr] 4d2 5s2", desc: "Highly corrosion-resistant metal with low neutron absorption, used in nuclear reactor cladding." },
+      { n: 41, s: "Nb", name: "Niobium", mass: "92.906", cat: "Transition metal", phase: "Solid", group: 5, period: 5, config: "[Kr] 4d4 5s1", desc: "Ductile refractory metal used in superconducting magnets for MRI scanners and particle accelerators." },
+      { n: 42, s: "Mo", name: "Molybdenum", mass: "95.95", cat: "Transition metal", phase: "Solid", group: 6, period: 5, config: "[Kr] 4d5 5s1", desc: "High-melting-point metal used to strengthen high-temperature steel alloys." },
+      { n: 43, s: "Tc", name: "Technetium", mass: "98", cat: "Transition metal", phase: "Solid", group: 7, period: 5, config: "[Kr] 4d5 5s2", desc: "Lightest element with no stable isotopes; its metastable isomer Tc-99m is used in medical imaging." },
+      { n: 44, s: "Ru", name: "Ruthenium", mass: "101.07", cat: "Transition metal", phase: "Solid", group: 8, period: 5, config: "[Kr] 4d7 5s1", desc: "Rare platinum-group metal used in wear-resistant electrical contacts and thick-film resistors." },
+      { n: 45, s: "Rh", name: "Rhodium", mass: "102.91", cat: "Transition metal", phase: "Solid", group: 9, period: 5, config: "[Kr] 4d8 5s1", desc: "Silvery-white, corrosion-resistant noble metal used in automotive catalytic converters." },
+      { n: 46, s: "Pd", name: "Palladium", mass: "106.42", cat: "Transition metal", phase: "Solid", group: 10, period: 5, config: "[Kr] 4d10", desc: "Rare lustrous metal capable of absorbing up to 900 times its volume in hydrogen." },
+      { n: 47, s: "Ag", name: "Silver", mass: "107.87", cat: "Transition metal", phase: "Solid", group: 11, period: 5, config: "[Kr] 4d10 5s1", desc: "Possesses the highest electrical conductivity, thermal conductivity, and reflectivity of any metal." },
+      { n: 48, s: "Cd", name: "Cadmium", mass: "112.41", cat: "Transition metal", phase: "Solid", group: 12, period: 5, config: "[Kr] 4d10 5s2", desc: "Soft bluish-white metal historically used in NiCd batteries and corrosion-resistant plating." },
+      { n: 49, s: "In", name: "Indium", mass: "114.82", cat: "Post-transition metal", phase: "Solid", group: 13, period: 5, config: "[Kr] 4d10 5s2 5p1", desc: "Very soft metal used as indium tin oxide (ITO) for transparent conductive touchscreens." },
+      { n: 50, s: "Sn", name: "Tin", mass: "118.71", cat: "Post-transition metal", phase: "Solid", group: 14, period: 5, config: "[Kr] 4d10 5s2 5p2", desc: "Malleable metal used in lead-free solder, bronze alloys, and protective coatings." },
+      { n: 51, s: "Sb", name: "Antimony", mass: "121.76", cat: "Metalloid", phase: "Solid", group: 15, period: 5, config: "[Kr] 4d10 5s2 5p3", desc: "Lustrous gray metalloid used in flame retardants and lead-acid battery grids." },
+      { n: 52, s: "Te", name: "Tellurium", mass: "127.60", cat: "Metalloid", phase: "Solid", group: 16, period: 5, config: "[Kr] 4d10 5s2 5p4", desc: "Brittle metalloid used in cadmium telluride thin-film solar panels and thermoelectric devices." },
+      { n: 53, s: "I", name: "Iodine", mass: "126.90", cat: "Reactive nonmetal", phase: "Solid", group: 17, period: 5, config: "[Kr] 4d10 5s2 5p5", desc: "Heaviest stable halogen, essential for thyroid hormone synthesis and antiseptic solutions." },
+      { n: 54, s: "Xe", name: "Xenon", mass: "131.29", cat: "Noble gas", phase: "Gas", group: 18, period: 5, config: "[Kr] 4d10 5s2 5p6", desc: "Dense, colorless noble gas used in ion thrusters for spacecraft and high-intensity lamps." },
+      { n: 55, s: "Cs", name: "Caesium", mass: "132.91", cat: "Alkali metal", phase: "Solid", group: 1, period: 6, config: "[Xe] 6s1", desc: "Soft gold-colored alkali metal whose hyperfine transition defines the SI second." },
+      { n: 56, s: "Ba", name: "Barium", mass: "137.33", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 6, config: "[Xe] 6s2", desc: "Reactive alkaline earth metal used as barium sulfate radiocontrast agent in medical X-rays." },
+      { n: 57, s: "La", name: "Lanthanum", mass: "138.91", cat: "Lanthanide", phase: "Solid", group: 3, period: 6, config: "[Xe] 5d1 6s2", desc: "First element of the lanthanide series, used in camera lenses and NiMH hybrid car batteries." },
+      { n: 58, s: "Ce", name: "Cerium", mass: "140.12", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f1 5d1 6s2", desc: "Most abundant rare-earth element, used in catalytic converters and glass polishing." },
+      { n: 59, s: "Pr", name: "Praseodymium", mass: "140.91", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f3 6s2", desc: "Soft silvery lanthanide used in high-strength magnets and yellow-green glass filters." },
+      { n: 60, s: "Nd", name: "Neodymium", mass: "144.24", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f4 6s2", desc: "Key component of neodymium-iron-boron permanent magnets used in motors and headphones." },
+      { n: 61, s: "Pm", name: "Promethium", mass: "145", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f5 6s2", desc: "Radioactive lanthanide with no stable isotopes, used in luminous paint and nuclear batteries." },
+      { n: 62, s: "Sm", name: "Samarium", mass: "150.36", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f6 6s2", desc: "Used in samarium-cobalt magnets that retain magnetism at high temperatures." },
+      { n: 63, s: "Eu", name: "Europium", mass: "151.96", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f7 6s2", desc: "Most reactive lanthanide, used as a red and blue phosphor in displays and anti-counterfeit marks." },
+      { n: 64, s: "Gd", name: "Gadolinium", mass: "157.25", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f7 5d1 6s2", desc: "Strongly paramagnetic lanthanide used in intravenous MRI contrast agents." },
+      { n: 65, s: "Tb", name: "Terbium", mass: "158.93", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f9 6s2", desc: "Silvery rare-earth metal used in green phosphors and magnetostrictive alloys like Terfenol-D." },
+      { n: 66, s: "Dy", name: "Dysprosium", mass: "162.50", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f10 6s2", desc: "Added to neodymium magnets to prevent demagnetization at elevated operating temperatures." },
+      { n: 67, s: "Ho", name: "Holmium", mass: "164.93", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f11 6s2", desc: "Possesses the highest magnetic permeability and magnetic moment of any naturally occurring element." },
+      { n: 68, s: "Er", name: "Erbium", mass: "167.26", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f12 6s2", desc: "Used as a dopant in optical fibers to amplify long-distance telecommunications signals." },
+      { n: 69, s: "Tm", name: "Thulium", mass: "168.93", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f13 6s2", desc: "Second-least abundant naturally occurring lanthanide, used in portable X-ray devices and lasers." },
+      { n: 70, s: "Yb", name: "Ytterbium", mass: "173.05", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f14 6s2", desc: "Soft lanthanide used in high-power fiber lasers and experimental optical lattice clocks." },
+      { n: 71, s: "Lu", name: "Lutetium", mass: "174.97", cat: "Lanthanide", phase: "Solid", group: "n/a", period: 6, config: "[Xe] 4f14 5d1 6s2", desc: "Densest and hardest lanthanide, used in PET scan detector crystals." },
+      { n: 72, s: "Hf", name: "Hafnium", mass: "178.49", cat: "Transition metal", phase: "Solid", group: 4, period: 6, config: "[Xe] 4f14 5d2 6s2", desc: "High-neutron-absorbing metal used in nuclear control rods and high-k dielectric microchips." },
+      { n: 73, s: "Ta", name: "Tantalum", mass: "180.95", cat: "Transition metal", phase: "Solid", group: 5, period: 6, config: "[Xe] 4f14 5d3 6s2", desc: "Highly corrosion-resistant refractory metal used in compact electrolytic capacitors." },
+      { n: 74, s: "W", name: "Tungsten", mass: "183.84", cat: "Transition metal", phase: "Solid", group: 6, period: 6, config: "[Xe] 4f14 5d4 6s2", desc: "Highest melting point of all pure metals (3422 °C), used in filaments and carbide cutting tools." },
+      { n: 75, s: "Re", name: "Rhenium", mass: "186.21", cat: "Transition metal", phase: "Solid", group: 7, period: 6, config: "[Xe] 4f14 5d5 6s2", desc: "Third-highest melting point element, added to nickel-based superalloys in jet engine turbines." },
+      { n: 76, s: "Os", name: "Osmium", mass: "190.23", cat: "Transition metal", phase: "Solid", group: 8, period: 6, config: "[Xe] 4f14 5d6 6s2", desc: "Densest naturally occurring element (22.59 g/cm³), bluish-white and hard." },
+      { n: 77, s: "Ir", name: "Iridium", mass: "192.22", cat: "Transition metal", phase: "Solid", group: 9, period: 6, config: "[Xe] 4f14 5d7 6s2", desc: "Most corrosion-resistant metal known; enriched in the Cretaceous-Paleogene boundary clay layer." },
+      { n: 78, s: "Pt", name: "Platinum", mass: "195.08", cat: "Transition metal", phase: "Solid", group: 10, period: 6, config: "[Xe] 4f14 5d9 6s1", desc: "Dense, malleable precious metal widely used as an industrial catalyst and in laboratory equipment." },
+      { n: 79, s: "Au", name: "Gold", mass: "196.97", cat: "Transition metal", phase: "Solid", group: 11, period: 6, config: "[Xe] 4f14 5d10 6s1", desc: "Most malleable and ductile metal, resistant to tarnish and valued in electronics and jewelry." },
+      { n: 80, s: "Hg", name: "Mercury", mass: "200.59", cat: "Transition metal", phase: "Liquid", group: 12, period: 6, config: "[Xe] 4f14 5d10 6s2", desc: "Only metallic element that is liquid at standard temperature and pressure." },
+      { n: 81, s: "Tl", name: "Thallium", mass: "204.38", cat: "Post-transition metal", phase: "Solid", group: 13, period: 6, config: "[Xe] 4f14 5d10 6s2 6p1", desc: "Soft gray post-transition metal used in specialized infrared optics and low-temperature thermometers." },
+      { n: 82, s: "Pb", name: "Lead", mass: "207.2", cat: "Post-transition metal", phase: "Solid", group: 14, period: 6, config: "[Xe] 4f14 5d10 6s2 6p2", desc: "Dense, malleable metal used in radiation shielding and lead-acid storage batteries." },
+      { n: 83, s: "Bi", name: "Bismuth", mass: "208.98", cat: "Post-transition metal", phase: "Solid", group: 15, period: 6, config: "[Xe] 4f14 5d10 6s2 6p3", desc: "Brittle metal with a slight pink hue and the strongest diamagnetism of all metals." },
+      { n: 84, s: "Po", name: "Polonium", mass: "209", cat: "Post-transition metal", phase: "Solid", group: 16, period: 6, config: "[Xe] 4f14 5d10 6s2 6p4", desc: "Rare, highly radioactive metal discovered by Marie and Pierre Curie in 1898." },
+      { n: 85, s: "At", name: "Astatine", mass: "210", cat: "Metalloid", phase: "Solid", group: 17, period: 6, config: "[Xe] 4f14 5d10 6s2 6p5", desc: "Rarest naturally occurring element in Earth's crust, with all isotopes short-lived and radioactive." },
+      { n: 86, s: "Rn", name: "Radon", mass: "222", cat: "Noble gas", phase: "Gas", group: 18, period: 6, config: "[Xe] 4f14 5d10 6s2 6p6", desc: "Radioactive, colorless noble gas formed from the natural decay of uranium and thorium." },
+      { n: 87, s: "Fr", name: "Francium", mass: "223", cat: "Alkali metal", phase: "Solid", group: 1, period: 7, config: "[Rn] 7s1", desc: "Highly radioactive alkali metal with a longest half-life of only 22 minutes." },
+      { n: 88, s: "Ra", name: "Radium", mass: "226", cat: "Alkaline earth metal", phase: "Solid", group: 2, period: 7, config: "[Rn] 7s2", desc: "Luminescent radioactive alkaline earth metal isolated by Marie and Pierre Curie from pitchblende." },
+      { n: 89, s: "Ac", name: "Actinium", mass: "227", cat: "Actinide", phase: "Solid", group: 3, period: 7, config: "[Rn] 6d1 7s2", desc: "Silvery radioactive metal that glows pale blue in the dark due to intense radioactivity." },
+      { n: 90, s: "Th", name: "Thorium", mass: "232.04", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 6d2 7s2", desc: "Weakly radioactive actinide more abundant than uranium, used in gas mantles and high-temp alloys." },
+      { n: 91, s: "Pa", name: "Protactinium", mass: "231.04", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f2 6d1 7s2", desc: "Dense, silvery-gray radioactive actinide found in trace amounts in uranium ores." },
+      { n: 92, s: "U", name: "Uranium", mass: "238.03", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f3 6d1 7s2", desc: "Heavy radioactive metal whose fissile isotope U-235 fuels nuclear power reactors." },
+      { n: 93, s: "Np", name: "Neptunium", mass: "237", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f4 6d1 7s2", desc: "First synthetic transuranium element discovered, produced in nuclear reactors." },
+      { n: 94, s: "Pu", name: "Plutonium", mass: "244", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f6 7s2", desc: "Radioactive actinide used as nuclear fuel and in radioisotope thermoelectric generators for space probes." },
+      { n: 95, s: "Am", name: "Americium", mass: "243", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f7 7s2", desc: "Synthetic radioactive metal commonly used in minute quantities in ionization smoke detectors." },
+      { n: 96, s: "Cm", name: "Curium", mass: "247", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f7 6d1 7s2", desc: "Synthetic transuranium actinide used as an alpha-particle source in planetary spectrometers." },
+      { n: 97, s: "Bk", name: "Berkelium", mass: "247", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f9 7s2", desc: "Synthetic radioactive actinide first synthesized in Berkeley, California in 1949." },
+      { n: 98, s: "Cf", name: "Californium", mass: "251", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f10 7s2", desc: "Strong neutron emitter used to start up nuclear reactors and detect gold or silver ores." },
+      { n: 99, s: "Es", name: "Einsteinium", mass: "252", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f11 7s2", desc: "Synthetic heavy actinide discovered in the debris of the first hydrogen bomb test in 1952." },
+      { n: 100, s: "Fm", name: "Fermium", mass: "257", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f12 7s2", desc: "Heaviest element that can be formed by neutron bombardment of lighter elements." },
+      { n: 101, s: "Md", name: "Mendelevium", mass: "258", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f13 7s2", desc: "Synthetic metallic element named after Dmitri Mendeleev, creator of the periodic table." },
+      { n: 102, s: "No", name: "Nobelium", mass: "259", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f14 7s2", desc: "Synthetic transuranium element produced only in particle accelerators, named after Alfred Nobel." },
+      { n: 103, s: "Lr", name: "Lawrencium", mass: "266", cat: "Actinide", phase: "Solid", group: "n/a", period: 7, config: "[Rn] 5f14 7s2 7p1", desc: "Final element of the actinide series, named after cyclotron inventor Ernest Lawrence." },
+      { n: 104, s: "Rf", name: "Rutherfordium", mass: "267", cat: "Transition metal", phase: "Unknown", group: 4, period: 7, config: "[Rn] 5f14 6d2 7s2", desc: "Synthetic superheavy element named after physicist Ernest Rutherford." },
+      { n: 105, s: "Db", name: "Dubnium", mass: "268", cat: "Transition metal", phase: "Unknown", group: 5, period: 7, config: "[Rn] 5f14 6d3 7s2", desc: "Highly radioactive synthetic element named after the town of Dubna in Russia." },
+      { n: 106, s: "Sg", name: "Seaborgium", mass: "269", cat: "Transition metal", phase: "Unknown", group: 6, period: 7, config: "[Rn] 5f14 6d4 7s2", desc: "Synthetic element named after nuclear chemist Glenn T. Seaborg." },
+      { n: 107, s: "Bh", name: "Bohrium", mass: "270", cat: "Transition metal", phase: "Unknown", group: 7, period: 7, config: "[Rn] 5f14 6d5 7s2", desc: "Synthetic superheavy element named after Danish physicist Niels Bohr." },
+      { n: 108, s: "Hs", name: "Hassium", mass: "277", cat: "Transition metal", phase: "Unknown", group: 8, period: 7, config: "[Rn] 5f14 6d6 7s2", desc: "Synthetic element named after the German state of Hesse, where it was first synthesized." },
+      { n: 109, s: "Mt", name: "Meitnerium", mass: "278", cat: "Unknown", phase: "Unknown", group: 9, period: 7, config: "[Rn] 5f14 6d7 7s2", desc: "Extremely radioactive synthetic element named after physicist Lise Meitner." },
+      { n: 110, s: "Ds", name: "Darmstadtium", mass: "281", cat: "Unknown", phase: "Unknown", group: 10, period: 7, config: "[Rn] 5f14 6d8 7s2", desc: "Synthetic superheavy element created at GSI in Darmstadt, Germany." },
+      { n: 111, s: "Rg", name: "Roentgenium", mass: "282", cat: "Unknown", phase: "Unknown", group: 11, period: 7, config: "[Rn] 5f14 6d9 7s2", desc: "Synthetic radioactive element named after X-ray discoverer Wilhelm Röntgen." },
+      { n: 112, s: "Cn", name: "Copernicium", mass: "285", cat: "Unknown", phase: "Unknown", group: 12, period: 7, config: "[Rn] 5f14 6d10 7s2", desc: "Superheavy element named after astronomer Nicolaus Copernicus." },
+      { n: 113, s: "Nh", name: "Nihonium", mass: "286", cat: "Unknown", phase: "Unknown", group: 13, period: 7, config: "[Rn] 5f14 6d10 7s2 7p1", desc: "First element discovered in Asia, synthesized at RIKEN in Japan." },
+      { n: 114, s: "Fl", name: "Flerovium", mass: "289", cat: "Unknown", phase: "Unknown", group: 14, period: 7, config: "[Rn] 5f14 6d10 7s2 7p2", desc: "Superheavy element named after the Flerov Laboratory of Nuclear Reactions." },
+      { n: 115, s: "Mc", name: "Moscovium", mass: "290", cat: "Unknown", phase: "Unknown", group: 15, period: 7, config: "[Rn] 5f14 6d10 7s2 7p3", desc: "Synthetic superheavy element named after the Moscow region." },
+      { n: 116, s: "Lv", name: "Livermorium", mass: "293", cat: "Unknown", phase: "Unknown", group: 16, period: 7, config: "[Rn] 5f14 6d10 7s2 7p4", desc: "Synthetic superheavy element named after Lawrence Livermore National Laboratory." },
+      { n: 117, s: "Ts", name: "Tennessine", mass: "294", cat: "Unknown", phase: "Unknown", group: 17, period: 7, config: "[Rn] 5f14 6d10 7s2 7p5", desc: "Second-heaviest known element, named in recognition of Tennessee's contributions to superheavy research." },
+      { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
+    ];
+
+    let filtered = [...ELEMENTS];
+    let selectedNumber = 1;
+
+    const listEl = document.getElementById("carousel-list");
+    const detailEl = document.getElementById("detail-panel");
+    const searchInput = document.getElementById("search-input");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    function renderDetail(el) {
+      if (!el) {
+        detailEl.innerHTML = "<p>No matching elements found.</p>";
+        return;
+      }
+
+      detailEl.innerHTML = `
+        <div class="element-header">
+          <div class="element-tile" aria-hidden="true">
+            <div class="tile-top">
+              <span>${el.n}</span>
+              <span>${el.mass}</span>
+            </div>
+            <div class="tile-symbol">${el.s}</div>
+          </div>
+          <div class="element-title">
+            <h2>${el.name}</h2>
+            <p class="element-category">${el.cat}</p>
+          </div>
+        </div>
+
+        <p class="summary">${el.desc}</p>
+
+        <div class="specs-grid">
+          <div class="spec-card">
+            <div class="spec-label">Atomic Number</div>
+            <div class="spec-value">${el.n}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Symbol</div>
+            <div class="spec-value">${el.s}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Atomic Mass</div>
+            <div class="spec-value">${el.mass} u</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Phase at STP</div>
+            <div class="spec-value">${el.phase}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Group / Period</div>
+            <div class="spec-value">${el.group} / ${el.period}</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">Electron Config</div>
+            <div class="spec-value">${el.config}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectElement(num, scrollIntoView = true) {
+      const idx = filtered.findIndex(item => item.n === num);
+      if (idx === -1) return;
+
+      selectedNumber = num;
+
+      Array.from(listEl.children).forEach(li => {
+        const isSelected = Number(li.dataset.number) === num;
+        li.setAttribute("aria-selected", String(isSelected));
+        if (isSelected && scrollIntoView) {
+          li.scrollIntoView({ block: "nearest" });
+        }
+      });
+
+      listEl.setAttribute("aria-activedescendant", `el-${num}`);
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= filtered.length - 1;
+      renderDetail(filtered[idx]);
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+
+      filtered.forEach(el => {
+        const li = document.createElement("li");
+        li.id = `el-${el.n}`;
+        li.className = "carousel-item";
+        li.role = "option";
+        li.dataset.number = el.n;
+        li.setAttribute("aria-selected", String(el.n === selectedNumber));
+
+        li.innerHTML = `
+          <span class="item-number">${el.n}</span>
+          <span class="item-symbol">${el.s}</span>
+          <span class="item-name">${el.name}</span>
+        `;
+
+        li.addEventListener("click", () => selectElement(el.n, false));
+        listEl.appendChild(li);
+      });
+
+      if (filtered.length > 0) {
+        const stillVisible = filtered.some(el => el.n === selectedNumber);
+        selectElement(stillVisible ? selectedNumber : filtered[0].n, true);
+      } else {
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        renderDetail(null);
+      }
+    }
+
+    function stepSelection(delta) {
+      const idx = filtered.findIndex(el => el.n === selectedNumber);
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < filtered.length) {
+        selectElement(filtered[nextIdx].n, true);
+      }
+    }
+
+    prevBtn.addEventListener("click", () => stepSelection(-1));
+    nextBtn.addEventListener("click", () => stepSelection(1));
+
+    listEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        stepSelection(1);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepSelection(-1);
+      } else if (e.key === "Home" && filtered.length > 0) {
+        e.preventDefault();
+        selectElement(filtered[0].n, true);
+      } else if (e.key === "End" && filtered.length > 0) {
+        e.preventDefault();
+        selectElement(filtered[filtered.length - 1].n, true);
+      }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      filtered = ELEMENTS.filter(el =>
+        el.name.toLowerCase().includes(q) ||
+        el.s.toLowerCase().includes(q) ||
+        String(el.n) === q
+      );
+      renderList();
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
