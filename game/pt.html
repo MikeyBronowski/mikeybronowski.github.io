@@ -135,7 +135,7 @@
 <body>
 <header class="topbar"><div class="brand">Periodic Table</div></header>
 <main id="feed" class="feed" aria-label="Element cards"></main>
-<nav class="bottom-dock" aria-label="Page controls"><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><button id="smaller" class="font-button" type="button" aria-label="Decrease text size">A−</button><button id="larger" class="font-button" type="button" aria-label="Increase text size">A+</button></nav>
+
 <script>
 const ELEMENTS = [
       { n: 1, s: "H", name: "Hydrogen", mass: "1.008", cat: "Reactive nonmetal", phase: "Gas", group: 1, period: 1, config: "1s1", desc: "Lightest and most abundant chemical element in the universe, forming water and organic compounds." },
@@ -257,8 +257,7 @@ const ELEMENTS = [
       { n: 117, s: "Ts", name: "Tennessine", mass: "294", cat: "Unknown", phase: "Unknown", group: 17, period: 7, config: "[Rn] 5f14 6d10 7s2 7p5", desc: "Second-heaviest known element, named in recognition of Tennessee's contributions to superheavy research." },
       { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
     ];
-const feed=document.getElementById('feed'),search=document.getElementById('search');
-let typeScale=2;
+const feed=document.getElementById('feed');
 let visible=0,shown=[...ELEMENTS];
 function row(label,value){return `<div class="detail-row"><span>${label}</span><strong>${value}</strong></div>`}
 const COLORS={"Alkali metal":"#f4a261","Alkaline earth metal":"#f6d365","Transition metal":"#9ec5e8","Post-transition metal":"#ff9b71","Metalloid":"#b8a1dc","Reactive nonmetal":"#a8d5a2","Noble gas":"#8ecae6","Lanthanide":"#d8b4e2","Actinide":"#c4a1d8","Unknown":"#b9bec5"};
@@ -273,51 +272,19 @@ function makeCard(el,index,total){
  return page;
 }
 function render(){
- shown=ELEMENTS.filter(el=>[el.name,el.s,String(el.n)].some(v=>v.toLowerCase().includes(search.value.trim().toLowerCase())));
+ shown=[...ELEMENTS];
  feed.innerHTML='';
- if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';return}
  shown.forEach((el,i)=>feed.appendChild(makeCard(el,i,shown.length)));
- visible=0;feed.scrollTop=0;
+ visible=0;
+ feed.scrollTop=0;
 }
 function jumpInstantly(targetPage){
  if(!targetPage)return;
  feed.style.scrollBehavior='auto';
  feed.scrollTop=targetPage.offsetTop;
 }
-document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(1,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
-document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(2.8,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
 
-// Card-area vertical swipes navigate one element at a time.
-let cardTouchStart = null;
-feed.addEventListener('touchstart', event => {
-  if (!event.target.closest('.card')) return;
-  const touch = event.changedTouches[0];
-  cardTouchStart = {x:touch.clientX, y:touch.clientY, time:Date.now()};
-}, {passive:true});
-
-feed.addEventListener('touchend', event => {
-  if (!cardTouchStart || !event.target.closest('.card')) {
-    cardTouchStart = null;
-    return;
-  }
-  const touch = event.changedTouches[0];
-  const dx = touch.clientX - cardTouchStart.x;
-  const dy = touch.clientY - cardTouchStart.y;
-  const elapsed = Date.now() - cardTouchStart.time;
-  cardTouchStart = null;
-  if (Math.abs(dy) < 38 || Math.abs(dy) < Math.abs(dx)*1.25 || elapsed > 900) return;
-
-  const pages = [...feed.querySelectorAll('.page')];
-  const current = pages.findIndex(page => Math.abs(page.offsetTop-feed.scrollTop) < 3);
-  if (current < 0) return;
-  const next = Math.max(0, Math.min(pages.length-1, current + (dy < 0 ? 1 : -1)));
-  if (next !== current) {
-    feed.style.scrollBehavior = 'auto';
-    feed.scrollTop = pages[next].offsetTop;
-  }
-}, {passive:true});
-
-search.addEventListener('input',render);render();
+render();
 </script>
 </body>
 </html>
@@ -820,3 +787,137 @@ html,body{height:100%;overflow:hidden;scroll-behavior:auto !important}
   .page>.mini-wrap{height:108px !important;min-height:108px !important}
 }
 </style>
+
+<style>
+/* v17: clean, fixed-viewport element explorer */
+html,body{height:100%;overflow:hidden}
+.topbar{height:36px !important;justify-content:flex-start !important;padding:0 14px !important}
+.feed{
+  height:calc(100dvh - 36px) !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  scroll-snap-type:y mandatory !important;
+  scroll-behavior:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.page{
+  height:calc(100dvh - 36px) !important;
+  min-height:calc(100dvh - 36px) !important;
+  max-height:calc(100dvh - 36px) !important;
+  padding:8px 10px !important;
+  box-sizing:border-box !important;
+  scroll-snap-align:start !important;
+  scroll-snap-stop:always !important;
+  overflow:hidden !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) clamp(150px,22dvh,190px) !important;
+  gap:8px !important;
+}
+.page>.card{width:100% !important;max-width:760px !important;height:100% !important;min-height:0 !important;justify-self:center !important}
+.page .element-face{height:100% !important;min-height:0 !important;overflow:hidden !important}
+.page>.mini-wrap{
+  width:100% !important;max-width:1000px !important;
+  height:clamp(150px,22dvh,190px) !important;min-height:150px !important;
+  justify-self:center !important;padding:9px 10px !important;overflow:hidden !important;
+}
+.page .periodic-mini{height:100% !important;grid-template-rows:repeat(9,minmax(0,1fr)) !important;gap:3px !important}
+.page .pt-cell{font-size:clamp(9px,1.35vw,13px) !important;line-height:1 !important;border-radius:3px !important}
+.mini-legend{display:none !important}
+
+/* Portrait card: generous identity, compact data rows, no search dock. */
+@media (orientation:portrait){
+ .page{grid-template-rows:minmax(0,1fr) clamp(150px,20dvh,185px) !important}
+ .page>.mini-wrap{height:clamp(150px,20dvh,185px) !important;min-height:150px !important}
+ .page .element-face{padding:10px 14px !important;gap:4px !important}
+ .page .atomic-number{font-size:clamp(28px,5vw,40px) !important}
+ .page .symbol{font-size:clamp(100px,18vh,155px) !important;line-height:.82 !important}
+ .page .name{font-size:clamp(24px,4.4vw,34px) !important}
+ .page .mass{font-size:clamp(21px,3.7vw,29px) !important}
+ .page .category{font-size:clamp(10px,1.8vw,13px) !important}
+ .page .config-line{font-size:clamp(11px,1.8vw,14px) !important}
+ .page .card-fact small{font-size:clamp(9px,1.5vw,12px) !important}
+ .page .card-fact strong{font-size:clamp(13px,2vw,17px) !important}
+ .page .card-description{font-size:clamp(11px,1.7vw,14px) !important}
+}
+
+/* Landscape redesigned to resemble a clean reference element tile:
+   left identity block, right concise details; periodic table stays below. */
+@media (orientation:landscape){
+ .topbar{height:30px !important}
+ .feed{height:calc(100dvh - 30px) !important}
+ .page{
+   height:calc(100dvh - 30px) !important;
+   min-height:calc(100dvh - 30px) !important;
+   max-height:calc(100dvh - 30px) !important;
+   padding:6px 12px !important;
+   grid-template-rows:minmax(0,1fr) clamp(132px,29dvh,172px) !important;
+   gap:7px !important;
+ }
+ .page>.card{max-width:1100px !important}
+ .page .element-face{
+   display:grid !important;
+   grid-template-columns:minmax(130px,.38fr) minmax(0,1fr) !important;
+   grid-template-rows:auto auto auto auto minmax(0,1fr) !important;
+   grid-template-areas:
+     "symbol name"
+     "symbol mass"
+     "symbol category"
+     "symbol config"
+     "symbol facts" !important;
+   align-items:center !important;justify-items:center !important;
+   column-gap:clamp(16px,3vw,42px) !important;row-gap:3px !important;
+   padding:8px 24px !important;text-align:center !important;
+ }
+ .page .atomic-number{position:absolute !important;top:8px !important;left:12px !important;font-size:clamp(18px,3vh,26px) !important}
+ .page .symbol{grid-area:symbol !important;font-size:clamp(76px,16vh,126px) !important;line-height:.82 !important;margin:0 !important}
+ .page .name{grid-area:name !important;font-size:clamp(21px,4vh,32px) !important;line-height:1.02 !important}
+ .page .mass{grid-area:mass !important;font-size:clamp(17px,3vh,24px) !important;margin:0 !important}
+ .page .category{grid-area:category !important;font-size:clamp(9px,1.7vh,13px) !important;margin:1px !important}
+ .page .config-line{grid-area:config !important;width:100% !important;margin:1px 0 !important;padding:0 !important;border:0 !important;font-size:clamp(10px,1.8vh,14px) !important}
+ .page .config-line small{display:inline !important;font-size:inherit !important}
+ .page .card-facts{grid-area:facts !important;width:100% !important;margin:4px 0 0 !important}
+ .page .card-fact{padding:5px 4px !important;border-top:1px solid #0003 !important}
+ .page .card-fact small{font-size:clamp(8px,1.5vh,11px) !important}
+ .page .card-fact strong{font-size:clamp(12px,2.1vh,16px) !important}
+ .page .card-description{display:none !important}
+ .page>.mini-wrap{height:clamp(132px,29dvh,172px) !important;min-height:132px !important;max-width:1300px !important;padding:7px 10px !important}
+ .page .pt-cell{font-size:clamp(9px,1.1vw,13px) !important}
+}
+@media (orientation:landscape) and (max-height:430px){
+ .page{grid-template-rows:minmax(0,1fr) 116px !important;padding:4px 8px !important}
+ .page>.mini-wrap{height:116px !important;min-height:116px !important}
+ .page .symbol{font-size:clamp(58px,13vh,88px) !important}
+ .page .element-face{padding:4px 14px !important;row-gap:1px !important}
+}
+
+/* Pointer-driven card swipe: capture the gesture on the card and change one page. */
+.page .card{touch-action:pan-x !important;user-select:none;-webkit-user-select:none}
+</style>
+<script>
+(()=>{
+ const feed=document.getElementById('feed');
+ let start=null;
+ document.addEventListener('pointerdown',e=>{
+   const card=e.target.closest('.page .card');
+   if(!card || e.pointerType==='mouse') return;
+   const page=card.closest('.page');
+   start={x:e.clientX,y:e.clientY,t:performance.now(),page};
+ },{passive:true});
+ document.addEventListener('pointerup',e=>{
+   if(!start)return;
+   const s=start;start=null;
+   const dx=e.clientX-s.x,dy=e.clientY-s.y,dt=performance.now()-s.t;
+   if(Math.abs(dy)<35 || Math.abs(dy)<Math.abs(dx)*1.2 || dt>1000)return;
+   const pages=[...feed.querySelectorAll('.page')];
+   const index=pages.indexOf(s.page);
+   if(index<0)return;
+   const next=Math.max(0,Math.min(pages.length-1,index+(dy<0?1:-1)));
+   if(next!==index){
+     feed.style.scrollBehavior='auto';
+     feed.scrollTop=pages[next].offsetTop;
+   }
+ },{passive:true});
+})();
+</script>
