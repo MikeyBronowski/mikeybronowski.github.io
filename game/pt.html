@@ -7,18 +7,16 @@
 <style>
 :root{color-scheme:dark;--bg:#111416;--ink:#17191c;--muted:#626970;--line:#d8dde2;--panel:#fff}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:var(--bg);color:#f4f5f6;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
-.topbar{height:46px;padding:0 12px;display:flex;align-items:center;gap:9px}.brand{font-size:13px;font-weight:700}.counter{margin-left:auto;color:#c3c8ce;font-size:11px;font-variant-numeric:tabular-nums}.search{width:min(34vw,170px);min-width:90px;border:1px solid #424950;border-radius:7px;padding:6px 8px;background:#20262b;color:#fff;font:inherit;font-size:11px}.progress{height:2px;background:#30373d}.progress>span{display:block;height:100%;width:0;background:#fff}
-.feed{height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scroll-behavior:smooth}.page{min-height:calc(100dvh - 48px);padding:8px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;scroll-snap-align:start;scroll-snap-stop:always}.card,.info,.mini-wrap,.tabs,.details{width:min(100%,620px)}.card{border-radius:13px;overflow:hidden;color:#101010;background:var(--element-bg,#f3c76f)}.element-face{height:clamp(245px,34vh,330px);padding:12px 15px;position:relative;display:grid;grid-template-rows:32px 1fr auto 28px;align-items:center}.atomic-number{grid-row:1;font-size:clamp(27px,4vw,36px);font-weight:800;line-height:1}.symbol{grid-row:2;align-self:center;justify-self:center;font-size:clamp(112px,23vh,190px);font-weight:850;letter-spacing:-.075em;line-height:.82;white-space:nowrap}.name{grid-row:3;text-align:center;font-size:clamp(22px,3.3vw,30px);font-weight:750;line-height:1.05;padding:0 6px}.mass{grid-row:4;align-self:end;font-size:clamp(21px,3vw,28px);font-weight:750;line-height:1}.info{display:grid;grid-template-columns:1fr 1fr;gap:7px;color:var(--ink)}.fact,.description{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;color:var(--ink)}.description{grid-column:1/-1;font-size:11px;line-height:1.35;min-height:38px}.fact small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.08em}.fact strong{display:block;margin-top:2px;font-size:11px;overflow-wrap:anywhere}
-.mini-wrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink)}.mini-head{display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}.periodic-mini{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(9,clamp(11px,1.6vh,15px));gap:2px}.pt-cell{border:0;border-radius:2px;padding:0;font-size:clamp(5px,.85vw,8px);line-height:1;background:#e5e7eb;color:#202124;min-width:0;cursor:pointer}.pt-cell.active{outline:2px solid #111;outline-offset:1px;z-index:1;font-weight:900}.pt-cell.empty{visibility:hidden}.mini-legend{font-size:8px;color:var(--muted);margin-top:4px}
-.tabs{display:flex;gap:4px}.tab{flex:1;border:1px solid #424950;border-radius:6px;padding:6px 3px;background:#20262b;color:#d2d7dc;font:600 10px system-ui;cursor:pointer}.tab[aria-selected=true]{background:#f4f5f6;color:#17191c;border-color:#f4f5f6}.details{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;color:var(--ink)}.details::-webkit-scrollbar{display:none}.detail-pane{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:1fr 1fr;gap:6px}.detail-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--ink);min-width:0}.detail-row span{color:var(--muted)}.detail-row strong{text-align:right;overflow-wrap:anywhere}.bottom-jump{position:fixed;right:12px;bottom:12px;z-index:5;border:1px solid #4b535a;border-radius:999px;padding:8px 11px;background:#20262b;color:#fff;box-shadow:0 3px 14px #0005;font:600 10px system-ui;cursor:pointer}.empty{text-align:center;color:#fff;padding:30px}
-@media(max-height:760px){.page{gap:5px;padding:5px 9px 10px}.element-face{height:clamp(205px,31vh,270px)}.periodic-mini{grid-template-rows:repeat(9,clamp(9px,1.35vh,12px))}.info{gap:5px}.fact,.description{padding:5px 7px}.description{min-height:32px}}
-@media(max-width:420px){.topbar{height:44px}.feed{height:calc(100dvh - 46px)}.page{min-height:calc(100dvh - 46px);padding:5px 7px 10px}.element-face{height:clamp(220px,32vh,285px);padding:10px 12px;grid-template-rows:27px 1fr auto 25px}.symbol{font-size:clamp(105px,21vh,165px)}.periodic-mini{gap:1px}.mini-wrap{padding:6px}.detail-row{font-size:9px;padding:5px 6px}.info{gap:5px}}
+.topbar{height:46px;padding:0 12px;display:flex;align-items:center;gap:9px}.brand{font-size:13px;font-weight:700}.motion-toggle{border:1px solid #424950;border-radius:7px;padding:5px 7px;background:#20262b;color:#fff;font:600 10px system-ui;white-space:nowrap}.search{width:min(34vw,170px);min-width:75px;border:1px solid #424950;border-radius:7px;padding:6px 8px;background:#20262b;color:#fff;font:inherit;font-size:11px}.feed{height:calc(100dvh - 46px);overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scroll-behavior:auto}.feed.motion{scroll-behavior:smooth}.page{min-height:calc(100dvh - 46px);padding:8px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;scroll-snap-align:start;scroll-snap-stop:always}.card,.info,.mini-wrap,.tabs,.details{width:min(100%,620px)}.card{border-radius:13px;overflow:hidden;color:#101010;background:var(--element-bg,#f3c76f)}.element-face{padding:10px 15px 13px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}.atomic-number{align-self:flex-start;font-size:clamp(25px,3.8vw,34px);font-weight:800;line-height:1}.symbol{align-self:center;margin-top:-3px;font-size:clamp(105px,19vh,160px);font-weight:850;letter-spacing:-.075em;line-height:.78;white-space:nowrap}.name{width:100%;text-align:center;font-size:clamp(21px,3vw,28px);font-weight:750;line-height:1.05;padding:0 6px;overflow-wrap:anywhere}.mass{align-self:center;text-align:center;font-size:clamp(20px,2.8vw,26px);font-weight:750;line-height:1;margin-top:2px}.category{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-top:7px}.card-description{max-width:560px;font-size:11px;line-height:1.4;margin:3px auto 5px}.card-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;margin-top:5px}.card-fact{border-top:1px solid #0003;padding:6px 3px 1px;min-width:0}.card-fact small{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.07em;opacity:.7}.card-fact strong{display:block;font-size:11px;margin-top:2px;overflow-wrap:anywhere}.config-line{width:100%;border-top:1px solid #0003;margin-top:8px;padding-top:7px;font-size:10px;overflow-wrap:anywhere}.config-line small{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.07em;opacity:.7;margin-bottom:2px}.info{display:none}
+.mini-wrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink)}.periodic-mini{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(9,clamp(11px,1.6vh,15px));gap:2px}.pt-cell{border:0;border-radius:2px;padding:0;font-size:clamp(5px,.85vw,8px);line-height:1;background:#e5e7eb;color:#202124;min-width:0;cursor:pointer}.pt-cell.active{outline:2px solid #111;outline-offset:1px;z-index:1;font-weight:900}.pt-cell.empty{visibility:hidden}.mini-legend{font-size:8px;color:var(--muted);margin-top:4px}
+.bottom-jump{position:fixed;right:12px;bottom:12px;z-index:5;border:1px solid #4b535a;border-radius:999px;padding:8px 11px;background:#20262b;color:#fff;box-shadow:0 3px 14px #0005;font:600 10px system-ui;cursor:pointer}.empty{text-align:center;color:#fff;padding:30px}
+@media(max-height:760px){.page{gap:5px;padding:5px 9px 10px}.element-face{padding:8px 12px 10px}.symbol{font-size:clamp(92px,17vh,135px)}.periodic-mini{grid-template-rows:repeat(9,clamp(9px,1.35vh,12px))}}
+@media(max-width:420px){.topbar{height:44px}.feed{height:calc(100dvh - 44px)}.page{min-height:calc(100dvh - 44px);padding:5px 7px 10px}.element-face{padding:9px 11px 11px}.symbol{font-size:clamp(96px,18vh,145px)}.periodic-mini{gap:1px}.mini-wrap{padding:6px}.detail-row{font-size:9px;padding:5px 6px}.info{gap:5px}}
 @media(prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">Periodic Table</div><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><div id="counter" class="counter">1 / 118</div></header>
-<div class="progress"><span id="progress"></span></div>
+<header class="topbar"><div class="brand">Periodic Table</div><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><button id="motion" class="motion-toggle" type="button" aria-pressed="false">Motion: Off</button></header>
 <main id="feed" class="feed" aria-label="Element cards"></main>
 <button id="jump" class="bottom-jump" type="button">↓ Last element</button>
 <script>
@@ -142,42 +140,46 @@ const ELEMENTS = [
       { n: 117, s: "Ts", name: "Tennessine", mass: "294", cat: "Unknown", phase: "Unknown", group: 17, period: 7, config: "[Rn] 5f14 6d10 7s2 7p5", desc: "Second-heaviest known element, named in recognition of Tennessee's contributions to superheavy research." },
       { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
     ];
-const feed=document.getElementById('feed'),search=document.getElementById('search'),counter=document.getElementById('counter'),progress=document.getElementById('progress'),jump=document.getElementById('jump');
+const feed=document.getElementById('feed'),search=document.getElementById('search'),jump=document.getElementById('jump'),motion=document.getElementById('motion');
 let visible=0,shown=[...ELEMENTS];
 function row(label,value){return `<div class="detail-row"><span>${label}</span><strong>${value}</strong></div>`}
 const COLORS={"Alkali metal":"#f4a261","Alkaline earth metal":"#f6d365","Transition metal":"#9ec5e8","Post-transition metal":"#ff9b71","Metalloid":"#b8a1dc","Reactive nonmetal":"#a8d5a2","Noble gas":"#8ecae6","Lanthanide":"#d8b4e2","Actinide":"#c4a1d8","Unknown":"#b9bec5"};
 function gridPosition(el){if(el.n>=58&&el.n<=71)return {r:8,c:el.n-54};if(el.n>=90&&el.n<=103)return {r:9,c:el.n-86};return {r:el.period,c:el.group};}
-function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridPosition(el);cells+=`<button class="pt-cell ${el.n===current.n?'active':''}" style="grid-row:${p.r};grid-column:${p.c};background:${COLORS[el.cat]||'#ddd'}" title="${el.n} ${el.name}" aria-label="${el.name}" data-n="${el.n}">${el.s}</button>`});return `<div class="mini-wrap"><div class="mini-head"><span>Periodic table</span><span>Highlighted: ${current.s}</span></div><div class="periodic-mini">${cells}</div><div class="mini-legend">Select any element to jump directly to its card</div></div>`}
+function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridPosition(el);cells+=`<button class="pt-cell ${el.n===current.n?'active':''}" style="grid-row:${p.r};grid-column:${p.c};background:${COLORS[el.cat]||'#ddd'}" title="${el.n} ${el.name}" aria-label="${el.name}" data-n="${el.n}">${el.s}</button>`});return `<div class="mini-wrap"><div class="periodic-mini">${cells}</div><div class="mini-legend">Select any element to jump directly to its card</div></div>`}
 function makeCard(el,index,total){
  const page=document.createElement('section');page.className='page';page.dataset.number=el.n;
  const bg=COLORS[el.cat]||'#d1d5db';
- page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div></div></article>
- <div class="info"><div class="description">${el.desc}</div><div class="fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="fact"><small>Group · Period</small><strong>${el.group} · ${el.period}</strong></div></div>
- ${makeMiniTable(el)}
- <div class="tabs" role="tablist" aria-label="Additional details"><button class="tab" role="tab" aria-selected="true" data-tab="0">Atomic structure</button><button class="tab" role="tab" aria-selected="false" data-tab="1">Classification</button><button class="tab" role="tab" aria-selected="false" data-tab="2">Properties</button></div>
- <div class="details"><div class="detail-pane">${row('Electron configuration',el.config)}${row('Protons',el.n)}${row('Electrons',el.n)}</div><div class="detail-pane">${row('Element family',el.cat)}${row('Block',el.n<=2?'s-block':el.n>=57&&el.n<=71||el.n>=89&&el.n<=103?'f-block':el.group<=2?'s-block':el.group>=13?'p-block':'d-block')}</div><div class="detail-pane">${row('Physical state',el.phase)}${row('Period',el.period+'')}</div></div>`;
- const panes=page.querySelector('.details');
- page.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.tab);page.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)));panes.scrollTo({left:i*panes.clientWidth,behavior:'smooth'})}));
- panes.addEventListener('scroll',()=>{const i=Math.round(panes.scrollLeft/panes.clientWidth);page.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)))},{passive:true});
- page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)targetPage.scrollIntoView({behavior:'smooth',block:'start'})}));
+ page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="card-description">${el.desc}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="config-line"><small>Electron configuration</small>${el.config}</div></div></article>
+ ${makeMiniTable(el)}`;
+ page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)jumpInstantly(targetPage)}));
  return page;
 }
 function render(){
  shown=ELEMENTS.filter(el=>[el.name,el.s,String(el.n)].some(v=>v.toLowerCase().includes(search.value.trim().toLowerCase())));
  feed.innerHTML='';
- if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';counter.textContent='0 / 0';progress.style.width='0%';jump.hidden=true;return}
+ if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';jump.hidden=true;return}
  shown.forEach((el,i)=>feed.appendChild(makeCard(el,i,shown.length)));
- visible=0;feed.scrollTop=0;updateProgress();jump.hidden=shown.length<2;
+ visible=0;feed.scrollTop=0;jump.hidden=shown.length<2;
 }
-function updateProgress(){
- const pages=[...feed.querySelectorAll('.page')];if(!pages.length)return;
- const center=feed.scrollTop+feed.clientHeight*.45;let best=0,dist=Infinity;
- pages.forEach((p,i)=>{const d=Math.abs(p.offsetTop+p.offsetHeight/2-center);if(d<dist){dist=d;best=i}});
- visible=best;counter.textContent=`${best+1} / ${pages.length}`;progress.style.width=`${(best+1)/pages.length*100}%`;
- jump.textContent=best===pages.length-1?'↑ First element':'↓ Last element';
+function currentPageIndex(){
+ const pages=[...feed.querySelectorAll('.page')];
+ if(!pages.length)return 0;
+ const y=feed.scrollTop;
+ let best=0,dist=Infinity;
+ pages.forEach((p,i)=>{const d=Math.abs(p.offsetTop-y);if(d<dist){dist=d;best=i}});
+ return best;
 }
-feed.addEventListener('scroll',updateProgress,{passive:true});
-jump.addEventListener('click',()=>{const pages=feed.querySelectorAll('.page');if(!pages.length)return;pages[visible===pages.length-1?0:pages.length-1].scrollIntoView({behavior:'smooth',block:'start'})});
+function jumpInstantly(targetPage){
+ if(!targetPage)return;
+ // Assigning scrollTop bypasses smooth scrolling, including the optional motion mode.
+ feed.scrollTop=targetPage.offsetTop;
+}
+jump.addEventListener('click',()=>{
+ const pages=feed.querySelectorAll('.page');if(!pages.length)return;
+ const index=currentPageIndex();
+ jumpInstantly(pages[index===pages.length-1?0:pages.length-1]);
+});
+motion.addEventListener('click',()=>{const enabled=motion.getAttribute('aria-pressed')!=='true';motion.setAttribute('aria-pressed',String(enabled));motion.textContent=`Motion: ${enabled?'On':'Off'}`;feed.classList.toggle('motion',enabled)});
 search.addEventListener('input',render);render();
 </script>
 </body>
