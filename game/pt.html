@@ -1,311 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Periodic Table Carousel</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f8f9fa;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #59636e;
-      --accent: #0969da;
-      --accent-bg: #ddf4ff;
-      --focus: #0969da;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --border: #30363d;
-        --text: #e6edf3;
-        --muted: #8b949e;
-        --accent: #58a6ff;
-        --accent-bg: #1f2d3d;
-        --focus: #58a6ff;
-      }
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    h1 {
-      font-size: 1.125rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    input[type="search"] {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.875rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text);
-      width: 200px;
-    }
-
-    button {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    button:hover:not(:disabled) {
-      border-color: var(--accent);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    input:focus-visible,
-    button:focus-visible,
-    .carousel-item:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      overflow: hidden;
-    }
-
-    .carousel-wrapper {
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .carousel-list {
-      flex: 1;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-      padding: 0.5rem;
-      list-style: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .carousel-list {
-        scroll-behavior: auto;
-      }
-    }
-
-    .carousel-item {
-      scroll-snap-align: start;
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.25rem;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-
-    .carousel-item:hover {
-      background: var(--surface);
-    }
-
-    .carousel-item[aria-selected="true"] {
-      background: var(--accent-bg);
-      border-color: var(--accent);
-    }
-
-    .item-number {
-      font-variant-numeric: tabular-nums;
-      font-size: 0.8125rem;
-      color: var(--muted);
-      width: 2rem;
-    }
-
-    .item-symbol {
-      font-size: 1.125rem;
-      font-weight: 700;
-      width: 2.25rem;
-    }
-
-    .item-name {
-      font-size: 0.9375rem;
-      font-weight: 500;
-    }
-
-    .detail-panel {
-      padding: 2rem 2.5rem;
-      overflow-y: auto;
-      max-width: 720px;
-    }
-
-    .element-header {
-      display: flex;
-      align-items: baseline;
-      gap: 1.25rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.5rem;
-    }
-
-    .element-tile {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      width: 88px;
-      height: 88px;
-      padding: 0.5rem 0.625rem;
-      border: 2px solid var(--text);
-      border-radius: 8px;
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-
-    .tile-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .tile-symbol {
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .element-title h2 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .element-category {
-      font-size: 0.9375rem;
-      color: var(--muted);
-      margin-top: 0.25rem;
-    }
-
-    .summary {
-      font-size: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 1rem;
-    }
-
-    .spec-card {
-      padding: 0.875rem 1rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-    }
-
-    .spec-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .spec-value {
-      font-size: 1rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      border: 0;
-    }
-
-    @media (max-width: 680px) {
-      main {
-        grid-template-columns: 1fr;
-        grid-template-rows: 220px 1fr;
-      }
-      .carousel-wrapper {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .detail-panel {
-        padding: 1.25rem;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodic Table — Element Cards</title>
+<style>
+:root{color-scheme:dark;--bg:#111416;--ink:#17191c;--muted:#626970;--line:#d8dde2;--panel:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:var(--bg);color:#f4f5f6;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{height:46px;padding:0 12px;display:flex;align-items:center;gap:9px}.brand{font-size:13px;font-weight:700}.counter{margin-left:auto;color:#c3c8ce;font-size:11px;font-variant-numeric:tabular-nums}.search{width:min(34vw,170px);min-width:90px;border:1px solid #424950;border-radius:7px;padding:6px 8px;background:#20262b;color:#fff;font:inherit;font-size:11px}.progress{height:2px;background:#30373d}.progress>span{display:block;height:100%;width:0;background:#fff}
+.feed{height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scroll-behavior:smooth}.page{min-height:calc(100dvh - 48px);padding:8px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;scroll-snap-align:start;scroll-snap-stop:always}.card,.info,.mini-wrap,.tabs,.details{width:min(100%,620px)}.card{border-radius:13px;overflow:hidden;color:#101010;background:var(--element-bg,#f3c76f)}.element-face{height:clamp(245px,34vh,330px);padding:12px 15px;position:relative;display:grid;grid-template-rows:32px 1fr auto 28px;align-items:center}.atomic-number{grid-row:1;font-size:clamp(27px,4vw,36px);font-weight:800;line-height:1}.symbol{grid-row:2;align-self:center;justify-self:center;font-size:clamp(112px,23vh,190px);font-weight:850;letter-spacing:-.075em;line-height:.82;white-space:nowrap}.name{grid-row:3;text-align:center;font-size:clamp(22px,3.3vw,30px);font-weight:750;line-height:1.05;padding:0 6px}.mass{grid-row:4;align-self:end;font-size:clamp(21px,3vw,28px);font-weight:750;line-height:1}.info{display:grid;grid-template-columns:1fr 1fr;gap:7px;color:var(--ink)}.fact,.description{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;color:var(--ink)}.description{grid-column:1/-1;font-size:11px;line-height:1.35;min-height:38px}.fact small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.08em}.fact strong{display:block;margin-top:2px;font-size:11px;overflow-wrap:anywhere}
+.mini-wrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--ink)}.mini-head{display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}.periodic-mini{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(9,clamp(11px,1.6vh,15px));gap:2px}.pt-cell{border:0;border-radius:2px;padding:0;font-size:clamp(5px,.85vw,8px);line-height:1;background:#e5e7eb;color:#202124;min-width:0;cursor:pointer}.pt-cell.active{outline:2px solid #111;outline-offset:1px;z-index:1;font-weight:900}.pt-cell.empty{visibility:hidden}.mini-legend{font-size:8px;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:4px}.tab{flex:1;border:1px solid #424950;border-radius:6px;padding:6px 3px;background:#20262b;color:#d2d7dc;font:600 10px system-ui;cursor:pointer}.tab[aria-selected=true]{background:#f4f5f6;color:#17191c;border-color:#f4f5f6}.details{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;color:var(--ink)}.details::-webkit-scrollbar{display:none}.detail-pane{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:1fr 1fr;gap:6px}.detail-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:10px;color:var(--ink);min-width:0}.detail-row span{color:var(--muted)}.detail-row strong{text-align:right;overflow-wrap:anywhere}.bottom-jump{position:fixed;right:12px;bottom:12px;z-index:5;border:1px solid #4b535a;border-radius:999px;padding:8px 11px;background:#20262b;color:#fff;box-shadow:0 3px 14px #0005;font:600 10px system-ui;cursor:pointer}.empty{text-align:center;color:#fff;padding:30px}
+@media(max-height:760px){.page{gap:5px;padding:5px 9px 10px}.element-face{height:clamp(205px,31vh,270px)}.periodic-mini{grid-template-rows:repeat(9,clamp(9px,1.35vh,12px))}.info{gap:5px}.fact,.description{padding:5px 7px}.description{min-height:32px}}
+@media(max-width:420px){.topbar{height:44px}.feed{height:calc(100dvh - 46px)}.page{min-height:calc(100dvh - 46px);padding:5px 7px 10px}.element-face{height:clamp(220px,32vh,285px);padding:10px 12px;grid-template-rows:27px 1fr auto 25px}.symbol{font-size:clamp(105px,21vh,165px)}.periodic-mini{gap:1px}.mini-wrap{padding:6px}.detail-row{font-size:9px;padding:5px 6px}.info{gap:5px}}
+@media(prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Periodic Table Carousel</h1>
-    <div class="controls">
-      <label for="search-input" class="sr-only">Filter by name, symbol, or atomic number</label>
-      <input id="search-input" type="search" placeholder="Search element or #..." autocomplete="off" />
-      <button id="prev-btn" type="button" aria-label="Previous element">&uarr; Prev</button>
-      <button id="next-btn" type="button" aria-label="Next element">&darr; Next</button>
-    </div>
-  </header>
-
-  <main>
-    <nav class="carousel-wrapper" aria-label="Elements in atomic number order">
-      <ul id="carousel-list" class="carousel-list" role="listbox" tabindex="0"></ul>
-    </nav>
-
-    <section id="detail-panel" class="detail-panel" aria-live="polite"></section>
-  </main>
-
-  <script>
-    const ELEMENTS = [
+<header class="topbar"><div class="brand">Periodic Table</div><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><div id="counter" class="counter">1 / 118</div></header>
+<div class="progress"><span id="progress"></span></div>
+<main id="feed" class="feed" aria-label="Element cards"></main>
+<button id="jump" class="bottom-jump" type="button">↓ Last element</button>
+<script>
+const ELEMENTS = [
       { n: 1, s: "H", name: "Hydrogen", mass: "1.008", cat: "Reactive nonmetal", phase: "Gas", group: 1, period: 1, config: "1s1", desc: "Lightest and most abundant chemical element in the universe, forming water and organic compounds." },
       { n: 2, s: "He", name: "Helium", mass: "4.0026", cat: "Noble gas", phase: "Gas", group: 18, period: 1, config: "1s2", desc: "Colorless, odorless inert gas with the lowest boiling point of all elements." },
       { n: 3, s: "Li", name: "Lithium", mass: "6.94", cat: "Alkali metal", phase: "Solid", group: 1, period: 2, config: "[He] 2s1", desc: "Soft, silvery-white metal and the least dense solid element, widely used in rechargeable batteries." },
@@ -425,157 +142,43 @@
       { n: 117, s: "Ts", name: "Tennessine", mass: "294", cat: "Unknown", phase: "Unknown", group: 17, period: 7, config: "[Rn] 5f14 6d10 7s2 7p5", desc: "Second-heaviest known element, named in recognition of Tennessee's contributions to superheavy research." },
       { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
     ];
-
-    let filtered = [...ELEMENTS];
-    let selectedNumber = 1;
-
-    const listEl = document.getElementById("carousel-list");
-    const detailEl = document.getElementById("detail-panel");
-    const searchInput = document.getElementById("search-input");
-    const prevBtn = document.getElementById("prev-btn");
-    const nextBtn = document.getElementById("next-btn");
-
-    function renderDetail(el) {
-      if (!el) {
-        detailEl.innerHTML = "<p>No matching elements found.</p>";
-        return;
-      }
-
-      detailEl.innerHTML = `
-        <div class="element-header">
-          <div class="element-tile" aria-hidden="true">
-            <div class="tile-top">
-              <span>${el.n}</span>
-              <span>${el.mass}</span>
-            </div>
-            <div class="tile-symbol">${el.s}</div>
-          </div>
-          <div class="element-title">
-            <h2>${el.name}</h2>
-            <p class="element-category">${el.cat}</p>
-          </div>
-        </div>
-
-        <p class="summary">${el.desc}</p>
-
-        <div class="specs-grid">
-          <div class="spec-card">
-            <div class="spec-label">Atomic Number</div>
-            <div class="spec-value">${el.n}</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">Symbol</div>
-            <div class="spec-value">${el.s}</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">Atomic Mass</div>
-            <div class="spec-value">${el.mass} u</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">Phase at STP</div>
-            <div class="spec-value">${el.phase}</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">Group / Period</div>
-            <div class="spec-value">${el.group} / ${el.period}</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">Electron Config</div>
-            <div class="spec-value">${el.config}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function selectElement(num, scrollIntoView = true) {
-      const idx = filtered.findIndex(item => item.n === num);
-      if (idx === -1) return;
-
-      selectedNumber = num;
-
-      Array.from(listEl.children).forEach(li => {
-        const isSelected = Number(li.dataset.number) === num;
-        li.setAttribute("aria-selected", String(isSelected));
-        if (isSelected && scrollIntoView) {
-          li.scrollIntoView({ block: "nearest" });
-        }
-      });
-
-      listEl.setAttribute("aria-activedescendant", `el-${num}`);
-      prevBtn.disabled = idx <= 0;
-      nextBtn.disabled = idx >= filtered.length - 1;
-      renderDetail(filtered[idx]);
-    }
-
-    function renderList() {
-      listEl.innerHTML = "";
-
-      filtered.forEach(el => {
-        const li = document.createElement("li");
-        li.id = `el-${el.n}`;
-        li.className = "carousel-item";
-        li.role = "option";
-        li.dataset.number = el.n;
-        li.setAttribute("aria-selected", String(el.n === selectedNumber));
-
-        li.innerHTML = `
-          <span class="item-number">${el.n}</span>
-          <span class="item-symbol">${el.s}</span>
-          <span class="item-name">${el.name}</span>
-        `;
-
-        li.addEventListener("click", () => selectElement(el.n, false));
-        listEl.appendChild(li);
-      });
-
-      if (filtered.length > 0) {
-        const stillVisible = filtered.some(el => el.n === selectedNumber);
-        selectElement(stillVisible ? selectedNumber : filtered[0].n, true);
-      } else {
-        prevBtn.disabled = true;
-        nextBtn.disabled = true;
-        renderDetail(null);
-      }
-    }
-
-    function stepSelection(delta) {
-      const idx = filtered.findIndex(el => el.n === selectedNumber);
-      const nextIdx = idx + delta;
-      if (nextIdx >= 0 && nextIdx < filtered.length) {
-        selectElement(filtered[nextIdx].n, true);
-      }
-    }
-
-    prevBtn.addEventListener("click", () => stepSelection(-1));
-    nextBtn.addEventListener("click", () => stepSelection(1));
-
-    listEl.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-        e.preventDefault();
-        stepSelection(1);
-      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-        e.preventDefault();
-        stepSelection(-1);
-      } else if (e.key === "Home" && filtered.length > 0) {
-        e.preventDefault();
-        selectElement(filtered[0].n, true);
-      } else if (e.key === "End" && filtered.length > 0) {
-        e.preventDefault();
-        selectElement(filtered[filtered.length - 1].n, true);
-      }
-    });
-
-    searchInput.addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      filtered = ELEMENTS.filter(el =>
-        el.name.toLowerCase().includes(q) ||
-        el.s.toLowerCase().includes(q) ||
-        String(el.n) === q
-      );
-      renderList();
-    });
-
-    renderList();
-  </script>
+const feed=document.getElementById('feed'),search=document.getElementById('search'),counter=document.getElementById('counter'),progress=document.getElementById('progress'),jump=document.getElementById('jump');
+let visible=0,shown=[...ELEMENTS];
+function row(label,value){return `<div class="detail-row"><span>${label}</span><strong>${value}</strong></div>`}
+const COLORS={"Alkali metal":"#f4a261","Alkaline earth metal":"#f6d365","Transition metal":"#9ec5e8","Post-transition metal":"#ff9b71","Metalloid":"#b8a1dc","Reactive nonmetal":"#a8d5a2","Noble gas":"#8ecae6","Lanthanide":"#d8b4e2","Actinide":"#c4a1d8","Unknown":"#b9bec5"};
+function gridPosition(el){if(el.n>=58&&el.n<=71)return {r:8,c:el.n-54};if(el.n>=90&&el.n<=103)return {r:9,c:el.n-86};return {r:el.period,c:el.group};}
+function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridPosition(el);cells+=`<button class="pt-cell ${el.n===current.n?'active':''}" style="grid-row:${p.r};grid-column:${p.c};background:${COLORS[el.cat]||'#ddd'}" title="${el.n} ${el.name}" aria-label="${el.name}" data-n="${el.n}">${el.s}</button>`});return `<div class="mini-wrap"><div class="mini-head"><span>Periodic table</span><span>Highlighted: ${current.s}</span></div><div class="periodic-mini">${cells}</div><div class="mini-legend">Select any element to jump directly to its card</div></div>`}
+function makeCard(el,index,total){
+ const page=document.createElement('section');page.className='page';page.dataset.number=el.n;
+ const bg=COLORS[el.cat]||'#d1d5db';
+ page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div></div></article>
+ <div class="info"><div class="description">${el.desc}</div><div class="fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="fact"><small>Group · Period</small><strong>${el.group} · ${el.period}</strong></div></div>
+ ${makeMiniTable(el)}
+ <div class="tabs" role="tablist" aria-label="Additional details"><button class="tab" role="tab" aria-selected="true" data-tab="0">Atomic structure</button><button class="tab" role="tab" aria-selected="false" data-tab="1">Classification</button><button class="tab" role="tab" aria-selected="false" data-tab="2">Properties</button></div>
+ <div class="details"><div class="detail-pane">${row('Electron configuration',el.config)}${row('Protons',el.n)}${row('Electrons',el.n)}</div><div class="detail-pane">${row('Element family',el.cat)}${row('Block',el.n<=2?'s-block':el.n>=57&&el.n<=71||el.n>=89&&el.n<=103?'f-block':el.group<=2?'s-block':el.group>=13?'p-block':'d-block')}</div><div class="detail-pane">${row('Physical state',el.phase)}${row('Period',el.period+'')}</div></div>`;
+ const panes=page.querySelector('.details');
+ page.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.tab);page.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)));panes.scrollTo({left:i*panes.clientWidth,behavior:'smooth'})}));
+ panes.addEventListener('scroll',()=>{const i=Math.round(panes.scrollLeft/panes.clientWidth);page.querySelectorAll('.tab').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)))},{passive:true});
+ page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)targetPage.scrollIntoView({behavior:'smooth',block:'start'})}));
+ return page;
+}
+function render(){
+ shown=ELEMENTS.filter(el=>[el.name,el.s,String(el.n)].some(v=>v.toLowerCase().includes(search.value.trim().toLowerCase())));
+ feed.innerHTML='';
+ if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';counter.textContent='0 / 0';progress.style.width='0%';jump.hidden=true;return}
+ shown.forEach((el,i)=>feed.appendChild(makeCard(el,i,shown.length)));
+ visible=0;feed.scrollTop=0;updateProgress();jump.hidden=shown.length<2;
+}
+function updateProgress(){
+ const pages=[...feed.querySelectorAll('.page')];if(!pages.length)return;
+ const center=feed.scrollTop+feed.clientHeight*.45;let best=0,dist=Infinity;
+ pages.forEach((p,i)=>{const d=Math.abs(p.offsetTop+p.offsetHeight/2-center);if(d<dist){dist=d;best=i}});
+ visible=best;counter.textContent=`${best+1} / ${pages.length}`;progress.style.width=`${(best+1)/pages.length*100}%`;
+ jump.textContent=best===pages.length-1?'↑ First element':'↓ Last element';
+}
+feed.addEventListener('scroll',updateProgress,{passive:true});
+jump.addEventListener('click',()=>{const pages=feed.querySelectorAll('.page');if(!pages.length)return;pages[visible===pages.length-1?0:pages.length-1].scrollIntoView({behavior:'smooth',block:'start'})});
+search.addEventListener('input',render);render();
+</script>
 </body>
 </html>
