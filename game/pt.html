@@ -258,7 +258,7 @@ const ELEMENTS = [
       { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
     ];
 const feed=document.getElementById('feed'),search=document.getElementById('search');
-let typeScale=1;
+let typeScale=2;
 let visible=0,shown=[...ELEMENTS];
 function row(label,value){return `<div class="detail-row"><span>${label}</span><strong>${value}</strong></div>`}
 const COLORS={"Alkali metal":"#f4a261","Alkaline earth metal":"#f6d365","Transition metal":"#9ec5e8","Post-transition metal":"#ff9b71","Metalloid":"#b8a1dc","Reactive nonmetal":"#a8d5a2","Noble gas":"#8ecae6","Lanthanide":"#d8b4e2","Actinide":"#c4a1d8","Unknown":"#b9bec5"};
@@ -282,12 +282,10 @@ function render(){
 function jumpInstantly(targetPage){
  if(!targetPage)return;
  feed.style.scrollBehavior='auto';
- feed.style.scrollSnapType='none';
  feed.scrollTop=targetPage.offsetTop;
- feed.style.scrollSnapType='none';
 }
-document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(.85,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
-document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(1.4,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
+document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(1,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
+document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(2.8,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
 search.addEventListener('input',render);render();
 </script>
 </body>
@@ -645,5 +643,129 @@ html,body{scroll-behavior:auto !important}
   .page .symbol{font-size:clamp(54px,12vh,82px) !important}
   .page .name{font-size:clamp(16px,3vh,20px) !important}
   .page .card-description{font-size:8px !important;line-height:1.15 !important}
+}
+</style>
+
+<style>
+/* v15 — restore one-card-per-swipe navigation and improve touch layouts */
+html,body{height:100%;overflow:hidden;scroll-behavior:auto !important}
+.topbar{height:38px !important;justify-content:flex-start !important}
+.feed{
+  height:calc(100dvh - 38px - 66px) !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  scroll-snap-type:y mandatory !important;
+  scroll-behavior:auto !important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch !important;
+}
+.page{
+  height:calc(100dvh - 104px) !important;
+  min-height:calc(100dvh - 104px) !important;
+  max-height:calc(100dvh - 104px) !important;
+  box-sizing:border-box !important;
+  scroll-snap-align:start !important;
+  scroll-snap-stop:always !important;
+  overflow:hidden !important;
+}
+.page>.card{min-height:0 !important;overflow:hidden !important}
+.page .element-face{min-height:0 !important;overflow:hidden !important}
+.bottom-dock{height:66px !important;padding:5px 10px max(5px,env(safe-area-inset-bottom)) !important}
+.bottom-dock .search{display:block !important;font-size:16px !important}
+.bottom-dock .font-button{font-size:18px !important;min-width:44px !important}
+
+/* Portrait: larger type, with a taller and more legible periodic table. */
+@media (orientation:portrait){
+  .page{
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:minmax(0,1fr) clamp(116px,16dvh,150px) !important;
+    gap:7px !important;
+    padding:7px 8px !important;
+  }
+  .page>.card{width:min(100%,680px) !important;height:100% !important}
+  .page .element-face{
+    padding:9px 13px !important;
+    gap:5px !important;
+    justify-content:flex-start !important;
+  }
+  .page .atomic-number{font-size:clamp(30px,5vw,42px) !important}
+  .page .symbol{font-size:clamp(110px,20vh,170px) !important;line-height:.8 !important}
+  .page .name{font-size:clamp(25px,4.4vw,34px) !important}
+  .page .mass{font-size:clamp(22px,3.8vw,30px) !important}
+  .page .category{font-size:clamp(11px,1.8vw,14px) !important}
+  .page .config-line{font-size:clamp(11px,1.8vw,14px) !important}
+  .page .config-line small{font-size:inherit !important}
+  .page .card-fact small{font-size:clamp(9px,1.5vw,12px) !important}
+  .page .card-fact strong{font-size:clamp(13px,2vw,17px) !important}
+  .page .card-description{font-size:clamp(11px,1.7vw,14px) !important;line-height:1.25 !important}
+  .page>.mini-wrap{
+    width:100% !important;
+    height:clamp(116px,16dvh,150px) !important;
+    min-height:116px !important;
+    padding:7px !important;
+  }
+  .page .periodic-mini{grid-template-rows:repeat(9,minmax(0,1fr)) !important;gap:2px !important}
+  .page .pt-cell{font-size:clamp(8px,1.6vw,12px) !important}
+}
+
+/* Landscape: card and table are stacked, not squeezed side-by-side.
+   A compact identity block sits left; the readable facts sit to the right. */
+@media (orientation:landscape){
+  .topbar{height:32px !important}
+  .bottom-dock{height:54px !important;padding:4px 10px max(4px,env(safe-area-inset-bottom)) !important}
+  .feed{height:calc(100dvh - 86px) !important}
+  .page{
+    height:calc(100dvh - 86px) !important;
+    min-height:calc(100dvh - 86px) !important;
+    max-height:calc(100dvh - 86px) !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:minmax(0,1fr) clamp(104px,24dvh,140px) !important;
+    gap:6px !important;
+    padding:5px 9px !important;
+  }
+  .page>.card{width:100% !important;height:100% !important;max-width:none !important}
+  .page .element-face{
+    display:grid !important;
+    grid-template-columns:minmax(100px,.42fr) minmax(0,1fr) !important;
+    grid-template-rows:auto auto auto auto minmax(0,1fr) !important;
+    grid-template-areas:
+      "symbol name"
+      "symbol mass"
+      "symbol category"
+      "symbol config"
+      "symbol facts" !important;
+    align-items:center !important;
+    justify-items:center !important;
+    column-gap:clamp(10px,2vw,24px) !important;
+    row-gap:2px !important;
+    padding:7px 15px !important;
+    text-align:center !important;
+  }
+  .page .atomic-number{position:absolute !important;top:6px !important;left:9px !important;font-size:clamp(18px,3vh,26px) !important}
+  .page .symbol{grid-area:symbol !important;font-size:clamp(68px,15vh,112px) !important;line-height:.82 !important;margin:0 !important}
+  .page .name{grid-area:name !important;font-size:clamp(19px,3.6vh,28px) !important;line-height:1 !important}
+  .page .mass{grid-area:mass !important;font-size:clamp(16px,2.8vh,22px) !important;margin:0 !important}
+  .page .category{grid-area:category !important;font-size:clamp(9px,1.6vh,12px) !important;margin:1px !important}
+  .page .config-line{grid-area:config !important;width:100% !important;font-size:clamp(9px,1.6vh,12px) !important;margin:1px 0 !important;padding:0 !important}
+  .page .config-line small{display:inline !important;font-size:inherit !important}
+  .page .card-facts{grid-area:facts !important;width:100% !important;margin:2px 0 0 !important}
+  .page .card-fact{padding:3px !important}
+  .page .card-fact small{font-size:clamp(8px,1.35vh,10px) !important}
+  .page .card-fact strong{font-size:clamp(11px,1.9vh,14px) !important}
+  .page .card-description{display:none !important}
+  .page>.mini-wrap{
+    width:100% !important;
+    height:clamp(104px,24dvh,140px) !important;
+    min-height:104px !important;
+    max-width:none !important;
+    padding:6px 8px !important;
+  }
+  .page .periodic-mini{height:100% !important;grid-template-rows:repeat(9,minmax(0,1fr)) !important;gap:2px !important}
+  .page .pt-cell{font-size:clamp(8px,1.05vw,12px) !important}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .page{grid-template-rows:minmax(0,1fr) 100px !important}
+  .page>.mini-wrap{height:100px !important;min-height:100px !important}
+  .page .symbol{font-size:clamp(58px,13vh,86px) !important}
 }
 </style>
