@@ -286,6 +286,37 @@ function jumpInstantly(targetPage){
 }
 document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(1,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
 document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(2.8,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
+
+// Card-area vertical swipes navigate one element at a time.
+let cardTouchStart = null;
+feed.addEventListener('touchstart', event => {
+  if (!event.target.closest('.card')) return;
+  const touch = event.changedTouches[0];
+  cardTouchStart = {x:touch.clientX, y:touch.clientY, time:Date.now()};
+}, {passive:true});
+
+feed.addEventListener('touchend', event => {
+  if (!cardTouchStart || !event.target.closest('.card')) {
+    cardTouchStart = null;
+    return;
+  }
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - cardTouchStart.x;
+  const dy = touch.clientY - cardTouchStart.y;
+  const elapsed = Date.now() - cardTouchStart.time;
+  cardTouchStart = null;
+  if (Math.abs(dy) < 38 || Math.abs(dy) < Math.abs(dx)*1.25 || elapsed > 900) return;
+
+  const pages = [...feed.querySelectorAll('.page')];
+  const current = pages.findIndex(page => Math.abs(page.offsetTop-feed.scrollTop) < 3);
+  if (current < 0) return;
+  const next = Math.max(0, Math.min(pages.length-1, current + (dy < 0 ? 1 : -1)));
+  if (next !== current) {
+    feed.style.scrollBehavior = 'auto';
+    feed.scrollTop = pages[next].offsetTop;
+  }
+}, {passive:true});
+
 search.addEventListener('input',render);render();
 </script>
 </body>
@@ -767,5 +798,25 @@ html,body{height:100%;overflow:hidden;scroll-behavior:auto !important}
   .page{grid-template-rows:minmax(0,1fr) 100px !important}
   .page>.mini-wrap{height:100px !important;min-height:100px !important}
   .page .symbol{font-size:clamp(58px,13vh,86px) !important}
+}
+</style>
+
+<style>
+/* v16: larger mini-table on both orientations */
+@media (orientation:portrait){
+  .page{grid-template-rows:minmax(0,1fr) clamp(142px,20dvh,178px) !important}
+  .page>.mini-wrap{height:clamp(142px,20dvh,178px) !important;min-height:142px !important;padding:8px !important}
+  .page .periodic-mini{gap:3px !important}
+  .page .pt-cell{font-size:clamp(9px,1.8vw,14px) !important}
+}
+@media (orientation:landscape){
+  .page{grid-template-rows:minmax(0,1fr) clamp(116px,27dvh,158px) !important}
+  .page>.mini-wrap{height:clamp(116px,27dvh,158px) !important;min-height:116px !important;padding:7px 9px !important}
+  .page .periodic-mini{gap:3px !important}
+  .page .pt-cell{font-size:clamp(9px,1.2vw,13px) !important}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .page{grid-template-rows:minmax(0,1fr) 108px !important}
+  .page>.mini-wrap{height:108px !important;min-height:108px !important}
 }
 </style>
