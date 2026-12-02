@@ -133,7 +133,7 @@
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">Periodic Table</div><span aria-hidden="true" style="font-size:11px;color:#aeb5bb">118 elements</span></header>
+<header class="topbar"><div class="brand">Periodic Table</div></header>
 <main id="feed" class="feed" aria-label="Element cards"></main>
 <nav class="bottom-dock" aria-label="Page controls"><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><button id="smaller" class="font-button" type="button" aria-label="Decrease text size">A−</button><button id="larger" class="font-button" type="button" aria-label="Increase text size">A+</button><button id="motion" class="motion-toggle" type="button" aria-pressed="false" aria-label="Enable smooth scrolling" title="Enable smooth scrolling">⏸️</button></nav>
 <script>
@@ -281,10 +281,14 @@ function render(){
 }
 function jumpInstantly(targetPage){
  if(!targetPage)return;
- feed.style.scrollBehavior='auto';
+ const smooth=motion.getAttribute('aria-pressed')==='true';
+ feed.style.scrollBehavior=smooth?'smooth':'auto';
  feed.style.scrollSnapType='none';
  feed.scrollTop=targetPage.offsetTop;
- requestAnimationFrame(()=>{feed.style.scrollSnapType='y mandatory';});
+ requestAnimationFrame(()=>{
+   feed.style.scrollSnapType='y mandatory';
+   feed.style.scrollBehavior=smooth?'smooth':'auto';
+ });
 }
 motion.addEventListener('click',()=>{
  const enabled=motion.getAttribute('aria-pressed')!=='true';
@@ -293,8 +297,12 @@ motion.addEventListener('click',()=>{
  motion.setAttribute('aria-label',enabled?'Disable smooth scrolling':'Enable smooth scrolling');
  motion.title=enabled?'Smooth scrolling on':'Smooth scrolling off';
  feed.classList.toggle('motion',enabled);
- if(!enabled)feed.style.scrollBehavior='auto';
- else feed.style.scrollBehavior='smooth';
+ feed.style.scrollBehavior=enabled?'smooth':'auto';
+ if(!enabled){
+   feed.style.scrollSnapType='none';
+   feed.scrollTop=feed.scrollTop;
+   requestAnimationFrame(()=>{feed.style.scrollSnapType='y mandatory';});
+ }
 });
 document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(.85,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
 document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(1.4,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
@@ -348,5 +356,129 @@ search.addEventListener('input',render);render();
   border-top:0 !important;
   padding-top:0 !important;
   margin-top:5px !important;
+}
+</style>
+
+<style>
+/* v12 responsive cleanup */
+.topbar{justify-content:flex-start !important}
+.topbar .brand{margin:0}
+
+/* Let a vertical gesture begun on the element card scroll the element feed.
+   The card itself no longer captures the gesture in a nested scroll area. */
+.page .element-face{
+  overflow:visible !important;
+  touch-action:pan-y;
+}
+.page>.card{overflow:hidden}
+.feed{touch-action:pan-y;scroll-behavior:auto}
+.feed.motion{scroll-behavior:smooth}
+.feed:not(.motion){scroll-behavior:auto !important}
+
+/* Landscape: horizontal element card above a roomy, readable periodic table. */
+@media (orientation:landscape){
+  .topbar{height:34px !important}
+  .bottom-dock{height:58px !important;padding:4px 9px max(4px,env(safe-area-inset-bottom)) !important}
+  .feed{height:calc(100dvh - 92px) !important}
+  .page{
+    height:calc(100dvh - 92px) !important;
+    min-height:0 !important;
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:minmax(0,1fr) 136px !important;
+    gap:7px !important;
+    padding:5px 9px 6px !important;
+  }
+  .page>.card{
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    max-width:none !important;
+  }
+  .page .element-face{
+    height:100% !important;
+    overflow:hidden !important;
+    display:grid !important;
+    grid-template-columns:minmax(150px, .72fr) minmax(0, 1.8fr) !important;
+    grid-template-rows:auto auto auto auto minmax(0,1fr) !important;
+    grid-template-areas:
+      "symbol name"
+      "symbol mass"
+      "symbol category"
+      "symbol config"
+      "symbol facts" !important;
+    align-items:center !important;
+    justify-items:center !important;
+    column-gap:14px !important;
+    row-gap:1px !important;
+    padding:7px 16px !important;
+    text-align:center !important;
+  }
+  .page .atomic-number{
+    position:absolute !important;
+    top:7px !important;
+    left:10px !important;
+    font-size:clamp(17px,3vh,25px) !important;
+  }
+  .page .symbol{
+    grid-area:symbol !important;
+    align-self:center !important;
+    justify-self:center !important;
+    margin:0 !important;
+    font-size:clamp(72px,17vh,145px) !important;
+    line-height:.82 !important;
+  }
+  .page .name{grid-area:name !important;font-size:clamp(18px,4vh,30px) !important;line-height:1.02 !important}
+  .page .mass{grid-area:mass !important;font-size:clamp(16px,3.2vh,25px) !important;margin:0 !important}
+  .page .category{grid-area:category !important;margin:2px 0 !important;font-size:clamp(8px,1.7vh,11px) !important}
+  .page .config-line{
+    grid-area:config !important;
+    width:auto !important;
+    margin:2px 0 !important;
+    padding:0 !important;
+    font-size:clamp(9px,1.8vh,12px) !important;
+    display:flex !important;
+    flex-wrap:wrap !important;
+    justify-content:center !important;
+    gap:4px !important;
+  }
+  .page .config-line small{display:inline !important;font-size:inherit !important}
+  .page .card-facts{
+    grid-area:facts !important;
+    align-self:end !important;
+    margin:3px 0 0 !important;
+    width:100% !important;
+  }
+  .page .card-fact{padding:4px 3px !important}
+  .page .card-fact small{font-size:clamp(8px,1.5vh,10px) !important}
+  .page .card-fact strong{font-size:clamp(11px,2vh,14px) !important}
+  .page .card-description{display:none !important}
+  .page>.mini-wrap{
+    width:100% !important;
+    height:136px !important;
+    min-height:136px !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:5px 8px !important;
+    overflow:hidden !important;
+  }
+  .page .periodic-mini{
+    height:100% !important;
+    grid-template-rows:repeat(9,minmax(0,1fr)) !important;
+    gap:2px !important;
+  }
+  .page .pt-cell{
+    min-height:0 !important;
+    font-size:clamp(8px,1.15vw,12px) !important;
+    line-height:1 !important;
+  }
+}
+
+/* Very short landscape screens: reclaim a little height without shrinking the table text. */
+@media (orientation:landscape) and (max-height:430px){
+  .page{grid-template-rows:minmax(0,1fr) 119px !important}
+  .page>.mini-wrap{height:119px !important;min-height:119px !important}
+  .page .symbol{font-size:clamp(60px,15vh,105px) !important}
+  .page .element-face{padding:4px 12px !important}
 }
 </style>
