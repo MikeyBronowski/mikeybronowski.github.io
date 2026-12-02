@@ -13,12 +13,129 @@
 @media(max-height:760px){.page{gap:5px;padding:5px 9px 10px}.element-face{padding:8px 12px 10px}.symbol{font-size:clamp(92px,17vh,135px)}.periodic-mini{grid-template-rows:repeat(9,clamp(9px,1.35vh,12px))}}
 @media(max-width:420px){.topbar{height:44px}.feed{height:calc(100dvh - 44px)}.page{min-height:calc(100dvh - 44px);padding:5px 7px 10px}.element-face{padding:9px 11px 11px}.symbol{font-size:clamp(96px,18vh,145px)}.periodic-mini{gap:1px}.mini-wrap{padding:6px}.detail-row{font-size:9px;padding:5px 6px}.info{gap:5px}}
 @media(prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}}
+
+/* v6: fixed navigation dock, dependable motion control and readable type */
+:root{--type-scale:1}
+.topbar{height:42px;justify-content:space-between}
+.brand{font-size:12px}
+.search{display:none}
+.feed{height:calc(100dvh - 42px - 112px);scroll-snap-type:y mandatory;scroll-behavior:auto}
+.feed.motion{scroll-behavior:smooth}
+.page{min-height:calc(100dvh - 42px - 112px);padding:7px 10px 9px;gap:6px}
+.card,.info,.mini-wrap,.tabs,.details{width:min(100%,620px)}
+.card{flex:0 0 auto}
+.element-face{padding:8px 13px 9px;gap:4px}
+.atomic-number{font-size:calc(clamp(25px,3.8vw,34px)*var(--type-scale))}
+.symbol{font-size:calc(clamp(96px,16vh,142px)*var(--type-scale));line-height:.82;margin-top:0}
+.name{font-size:calc(clamp(20px,2.8vw,27px)*var(--type-scale))}
+.mass{font-size:calc(clamp(18px,2.5vw,24px)*var(--type-scale))}
+.category{font-size:calc(10px*var(--type-scale));margin-top:4px}
+.card-description{font-size:calc(11px*var(--type-scale));margin:2px auto 3px}
+.card-fact small{font-size:calc(8px*var(--type-scale))}
+.card-fact strong{font-size:calc(11px*var(--type-scale))}
+.config-line{font-size:calc(10px*var(--type-scale));margin-top:5px;padding-top:5px}
+.config-line small{font-size:calc(8px*var(--type-scale))}
+.mini-wrap{flex:0 0 78px;height:78px;margin-top:auto;padding:5px 7px;border-radius:7px}
+.periodic-mini{grid-template-rows:repeat(9,7px);gap:1px}
+.pt-cell{font-size:clamp(5px,.8vw,7px)}
+.mini-legend{display:none}
+.bottom-dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#171c20;border-top:1px solid #343b41;padding:7px 10px max(7px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;height:70px}
+.bottom-dock .search{display:block;flex:1;width:auto;min-width:0;font-size:14px;padding:9px 10px}
+.icon-button,.font-button{height:36px;min-width:36px;border:1px solid #424950;border-radius:8px;background:#20262b;color:#fff;font-size:17px;display:grid;place-items:center}
+.font-button{font-size:13px;font-weight:700;padding:0 8px}
+.motion-toggle{width:36px;height:36px;padding:0;font-size:17px}
+.feed{height:calc(100dvh - 42px - 70px)}
+.page{height:calc(100dvh - 42px - 70px);min-height:calc(100dvh - 42px - 70px)}
+.card{flex:1;min-height:0;display:flex}
+.element-face{width:100%;overflow-y:auto;overscroll-behavior:contain}
+.mini-wrap{flex:0 0 78px}
+
+
+/* v7 layout: reserve space for the mini-table in portrait; place it beside the card in landscape */
+.page{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 92px;
+  align-items:stretch;
+  justify-items:center;
+  gap:7px;
+  height:calc(100dvh - 112px);
+  min-height:0;
+  padding:6px 8px 7px;
+  scroll-snap-align:start;
+}
+.page>.card{width:min(100%,620px);height:100%;min-height:0;flex:none}
+.page>.mini-wrap{
+  width:min(100%,620px);
+  height:92px;
+  min-height:92px;
+  flex:none;
+  margin:0;
+  padding:5px 6px;
+  align-self:stretch;
+  overflow:hidden;
+}
+.page .periodic-mini{
+  grid-template-rows:repeat(9,minmax(0,1fr));
+  height:100%;
+  gap:1px;
+}
+.page .pt-cell{font-size:clamp(5px,.8vw,8px);min-height:0}
+.page .mini-legend{display:none}
+.page .element-face{
+  height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:8px 13px 10px;
+}
+@media (orientation:landscape) and (max-height:600px){
+  .topbar{height:34px}
+  .feed{height:calc(100dvh - 34px - 62px)}
+  .bottom-dock{height:62px;padding:5px 9px max(5px,env(safe-area-inset-bottom))}
+  .page{
+    height:calc(100dvh - 96px);
+    grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);
+    grid-template-rows:minmax(0,1fr);
+    gap:8px;
+    padding:6px 9px;
+  }
+  .page>.card{width:100%;height:100%}
+  .page>.mini-wrap{
+    width:100%;
+    height:100%;
+    min-height:0;
+    align-self:stretch;
+    padding:6px;
+  }
+  .page .periodic-mini{grid-template-rows:repeat(9,minmax(0,1fr))}
+  .page .pt-cell{font-size:clamp(6px,.75vw,9px)}
+  .page .element-face{padding:5px 10px 7px;gap:3px}
+  .page .atomic-number{font-size:calc(clamp(19px,3.2vh,25px)*var(--type-scale))}
+  .page .symbol{font-size:calc(clamp(55px,13vh,88px)*var(--type-scale));line-height:.8}
+  .page .name{font-size:calc(clamp(16px,3vh,22px)*var(--type-scale))}
+  .page .mass{font-size:calc(clamp(15px,2.6vh,20px)*var(--type-scale))}
+  .page .category{font-size:calc(8px*var(--type-scale));margin-top:2px}
+  .page .card-description{font-size:calc(9px*var(--type-scale));margin:1px auto 2px}
+  .page .card-facts{margin-top:2px;gap:3px}
+  .page .card-fact{padding:3px 2px 0}
+  .page .card-fact small{font-size:calc(7px*var(--type-scale))}
+  .page .card-fact strong{font-size:calc(9px*var(--type-scale))}
+  .page .config-line{font-size:calc(8px*var(--type-scale));margin-top:3px;padding-top:3px}
+  .page .config-line small{font-size:calc(7px*var(--type-scale))}
+}
+@media (orientation:landscape) and (min-height:601px){
+  .page{grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-template-rows:minmax(0,1fr);height:calc(100dvh - 112px)}
+  .page>.card,.page>.mini-wrap{width:100%;height:100%;min-height:0}
+  .page>.mini-wrap{margin:0}
+  .page .periodic-mini{grid-template-rows:repeat(9,minmax(0,1fr));height:100%}
+}
+
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">Periodic Table</div><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><button id="motion" class="motion-toggle" type="button" aria-pressed="false">Motion: Off</button></header>
+<header class="topbar"><div class="brand">Periodic Table</div><span aria-hidden="true" style="font-size:11px;color:#aeb5bb">118 elements</span></header>
 <main id="feed" class="feed" aria-label="Element cards"></main>
-<button id="jump" class="bottom-jump" type="button">↓ Last element</button>
+<nav class="bottom-dock" aria-label="Page controls"><input id="search" class="search" type="search" placeholder="Find element…" aria-label="Find element"><button id="smaller" class="font-button" type="button" aria-label="Decrease text size">A−</button><button id="larger" class="font-button" type="button" aria-label="Increase text size">A+</button><button id="motion" class="motion-toggle" type="button" aria-pressed="false" aria-label="Enable smooth scrolling" title="Enable smooth scrolling">⏸️</button></nav>
 <script>
 const ELEMENTS = [
       { n: 1, s: "H", name: "Hydrogen", mass: "1.008", cat: "Reactive nonmetal", phase: "Gas", group: 1, period: 1, config: "1s1", desc: "Lightest and most abundant chemical element in the universe, forming water and organic compounds." },
@@ -140,7 +257,8 @@ const ELEMENTS = [
       { n: 117, s: "Ts", name: "Tennessine", mass: "294", cat: "Unknown", phase: "Unknown", group: 17, period: 7, config: "[Rn] 5f14 6d10 7s2 7p5", desc: "Second-heaviest known element, named in recognition of Tennessee's contributions to superheavy research." },
       { n: 118, s: "Og", name: "Oganesson", mass: "294", cat: "Unknown", phase: "Unknown", group: 18, period: 7, config: "[Rn] 5f14 6d10 7s2 7p6", desc: "Heaviest element on the periodic table, named after nuclear physicist Yuri Oganessian." }
     ];
-const feed=document.getElementById('feed'),search=document.getElementById('search'),jump=document.getElementById('jump'),motion=document.getElementById('motion');
+const feed=document.getElementById('feed'),search=document.getElementById('search'),motion=document.getElementById('motion');
+let typeScale=1;
 let visible=0,shown=[...ELEMENTS];
 function row(label,value){return `<div class="detail-row"><span>${label}</span><strong>${value}</strong></div>`}
 const COLORS={"Alkali metal":"#f4a261","Alkaline earth metal":"#f6d365","Transition metal":"#9ec5e8","Post-transition metal":"#ff9b71","Metalloid":"#b8a1dc","Reactive nonmetal":"#a8d5a2","Noble gas":"#8ecae6","Lanthanide":"#d8b4e2","Actinide":"#c4a1d8","Unknown":"#b9bec5"};
@@ -149,7 +267,7 @@ function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridP
 function makeCard(el,index,total){
  const page=document.createElement('section');page.className='page';page.dataset.number=el.n;
  const bg=COLORS[el.cat]||'#d1d5db';
- page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="card-description">${el.desc}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="config-line"><small>Electron configuration</small>${el.config}</div></div></article>
+ page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="config-line"><small>Electron configuration:</small> ${el.config}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="card-description">${el.desc}</div></div></article>
  ${makeMiniTable(el)}`;
  page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)jumpInstantly(targetPage)}));
  return page;
@@ -157,30 +275,78 @@ function makeCard(el,index,total){
 function render(){
  shown=ELEMENTS.filter(el=>[el.name,el.s,String(el.n)].some(v=>v.toLowerCase().includes(search.value.trim().toLowerCase())));
  feed.innerHTML='';
- if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';jump.hidden=true;return}
+ if(!shown.length){feed.innerHTML='<div class="empty">No matching elements.</div>';return}
  shown.forEach((el,i)=>feed.appendChild(makeCard(el,i,shown.length)));
- visible=0;feed.scrollTop=0;jump.hidden=shown.length<2;
-}
-function currentPageIndex(){
- const pages=[...feed.querySelectorAll('.page')];
- if(!pages.length)return 0;
- const y=feed.scrollTop;
- let best=0,dist=Infinity;
- pages.forEach((p,i)=>{const d=Math.abs(p.offsetTop-y);if(d<dist){dist=d;best=i}});
- return best;
+ visible=0;feed.scrollTop=0;
 }
 function jumpInstantly(targetPage){
  if(!targetPage)return;
- // Assigning scrollTop bypasses smooth scrolling, including the optional motion mode.
+ feed.style.scrollBehavior='auto';
+ feed.style.scrollSnapType='none';
  feed.scrollTop=targetPage.offsetTop;
+ requestAnimationFrame(()=>{feed.style.scrollSnapType='y mandatory';});
 }
-jump.addEventListener('click',()=>{
- const pages=feed.querySelectorAll('.page');if(!pages.length)return;
- const index=currentPageIndex();
- jumpInstantly(pages[index===pages.length-1?0:pages.length-1]);
+motion.addEventListener('click',()=>{
+ const enabled=motion.getAttribute('aria-pressed')!=='true';
+ motion.setAttribute('aria-pressed',String(enabled));
+ motion.textContent=enabled?'〰️':'⏸️';
+ motion.setAttribute('aria-label',enabled?'Disable smooth scrolling':'Enable smooth scrolling');
+ motion.title=enabled?'Smooth scrolling on':'Smooth scrolling off';
+ feed.classList.toggle('motion',enabled);
+ if(!enabled)feed.style.scrollBehavior='auto';
+ else feed.style.scrollBehavior='smooth';
 });
-motion.addEventListener('click',()=>{const enabled=motion.getAttribute('aria-pressed')!=='true';motion.setAttribute('aria-pressed',String(enabled));motion.textContent=`Motion: ${enabled?'On':'Off'}`;feed.classList.toggle('motion',enabled)});
+document.getElementById('smaller').addEventListener('click',()=>{typeScale=Math.max(.85,+(typeScale-.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
+document.getElementById('larger').addEventListener('click',()=>{typeScale=Math.min(1.4,+(typeScale+.1).toFixed(2));document.documentElement.style.setProperty('--type-scale',typeScale)});
 search.addEventListener('input',render);render();
 </script>
 </body>
 </html>
+<style>
+/* v10: trivia follows the element properties */
+.element-face{gap:3px}
+.category{margin-top:4px}
+.config-line{
+  margin-top:4px;
+  padding-top:5px;
+  border-top:1px solid #0005;
+}
+.card-description{
+  margin:5px auto 1px;
+  padding:5px 8px 0;
+  border-top:1px solid #0003;
+  max-width:560px;
+  font-size:11px;
+  line-height:1.35;
+}
+.card-facts{
+  margin-top:3px;
+  gap:0;
+  border-top:1px solid #0005;
+  border-bottom:1px solid #0005;
+}
+.card-fact{
+  border-top:0;
+  padding:6px 3px 5px;
+}
+.card-fact + .card-fact{border-left:1px solid #0003}
+</style>
+
+<style>
+/* v11: inline electron configuration; fewer separators */
+.config-line{
+  border-top:0 !important;
+  padding-top:2px !important;
+  margin-top:3px !important;
+  display:flex;
+  justify-content:center;
+  align-items:baseline;
+  gap:4px;
+}
+.config-line small{display:inline;font-size:inherit;letter-spacing:inherit}
+.card-description{
+  border-top:0 !important;
+  padding-top:0 !important;
+  margin-top:5px !important;
+}
+</style>
