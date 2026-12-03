@@ -266,7 +266,7 @@ function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridP
 function makeCard(el,index,total){
  const page=document.createElement('section');page.className='page';page.dataset.number=el.n;
  const bg=COLORS[el.cat]||'#d1d5db';
- page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="config-line"><small>Electron configuration:</small> ${el.config}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="card-description"><span>${el.desc}</span><a class="wiki-link" href="https://en.wikipedia.org/wiki/${encodeURIComponent(el.name)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a></div></div></article>
+ page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="config-line"><small>Electron configuration:</small> ${el.config}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="card-description"><span>${el.desc}</span><a class="wiki-link" href="https://en.wikipedia.org/wiki/${encodeURIComponent(el.name)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${el.name} on Wikipedia" title="Read ${el.name} on Wikipedia"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5a/Wikipedia%27s_W.svg" alt=""><sup>™</sup></a></div></div></article>
  ${makeMiniTable(el)}`;
  page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)jumpInstantly(targetPage)}));
  return page;
@@ -1002,5 +1002,109 @@ html,body{height:100%;overflow:hidden}
 @media (orientation:landscape) and (max-height:430px){
   .page .card-description{font-size:11px !important;line-height:1.2 !important}
   .page .card-description span{flex-basis:230px}
+}
+</style>
+
+<style>
+/* v20: align the element card cleanly and use the official Wikipedia W link icon */
+@media (orientation:portrait){
+  .page .element-face{
+    box-sizing:border-box !important;
+    position:relative !important;
+    padding:24px 18px 18px !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    text-align:center !important;
+    gap:5px !important;
+  }
+  .page .atomic-number{
+    position:absolute !important;
+    top:13px !important;
+    left:17px !important;
+    align-self:auto !important;
+    margin:0 !important;
+    font-size:clamp(24px,4.5vw,34px) !important;
+    line-height:1.1 !important;
+    z-index:2 !important;
+  }
+  .page .symbol{
+    margin-top:7px !important;
+    line-height:.88 !important;
+  }
+  .page .name,.page .mass,.page .category,.page .config-line,.page .card-facts{
+    flex-shrink:0 !important;
+  }
+  .page .card-facts{
+    width:100% !important;
+    align-self:stretch !important;
+  }
+  .page .card-description{
+    align-self:stretch !important;
+    width:100% !important;
+    max-width:100% !important;
+    margin:8px 0 0 !important;
+    padding:0 2px !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:flex-start !important;
+    justify-content:flex-start !important;
+    gap:8px !important;
+    text-align:left !important;
+    font-size:clamp(14px,2.1vw,17px) !important;
+    line-height:1.5 !important;
+  }
+  .page .card-description span{
+    display:block !important;
+    width:100% !important;
+    flex:0 0 auto !important;
+    text-align:left !important;
+  }
+  .page .wiki-link{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+    min-width:34px !important;
+    min-height:34px !important;
+    padding:4px !important;
+    border-radius:7px !important;
+    text-decoration:none !important;
+    background:rgba(255,255,255,.38) !important;
+  }
+  .page .wiki-link img{
+    display:block !important;
+    width:23px !important;
+    height:23px !important;
+    object-fit:contain !important;
+  }
+  .page .wiki-link sup{
+    align-self:flex-start !important;
+    margin-top:0 !important;
+    font-size:8px !important;
+    line-height:1 !important;
+    color:#222 !important;
+  }
+}
+@media (orientation:landscape){
+  .page .card-description{
+    align-items:center !important;
+    justify-content:flex-start !important;
+    text-align:left !important;
+  }
+  .page .card-description span{text-align:left !important}
+  .page .wiki-link{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:2px !important;
+    min-width:32px !important;
+    min-height:32px !important;
+    padding:3px !important;
+    border-radius:6px !important;
+    text-decoration:none !important;
+    background:rgba(255,255,255,.38) !important;
+  }
+  .page .wiki-link img{width:22px !important;height:22px !important;object-fit:contain !important}
+  .page .wiki-link sup{font-size:8px !important;align-self:flex-start !important;line-height:1 !important}
 }
 </style>
