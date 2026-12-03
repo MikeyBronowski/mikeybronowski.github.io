@@ -266,7 +266,7 @@ function makeMiniTable(current){let cells='';ELEMENTS.forEach(el=>{const p=gridP
 function makeCard(el,index,total){
  const page=document.createElement('section');page.className='page';page.dataset.number=el.n;
  const bg=COLORS[el.cat]||'#d1d5db';
- page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="config-line"><small>Electron configuration:</small> ${el.config}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="card-description">${el.desc}</div></div></article>
+ page.innerHTML=`<article class="card" style="--element-bg:${bg}"><div class="element-face"><div class="atomic-number">${el.n}</div><div class="symbol">${el.s}</div><div class="name">${el.name}</div><div class="mass">${el.mass}</div><div class="category">${el.cat}</div><div class="config-line"><small>Electron configuration:</small> ${el.config}</div><div class="card-facts"><div class="card-fact"><small>Physical state</small><strong>${el.phase}</strong></div><div class="card-fact"><small>Group</small><strong>${el.group}</strong></div><div class="card-fact"><small>Period</small><strong>${el.period}</strong></div></div><div class="card-description"><span>${el.desc}</span><a class="wiki-link" href="https://en.wikipedia.org/wiki/${encodeURIComponent(el.name)}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a></div></div></article>
  ${makeMiniTable(el)}`;
  page.querySelectorAll('.pt-cell').forEach(btn=>btn.addEventListener('click',()=>{const target=Number(btn.dataset.n);const targetPage=feed.querySelector(`[data-number="${target}"]`);if(targetPage)jumpInstantly(targetPage)}));
  return page;
@@ -281,6 +281,7 @@ function render(){
 function jumpInstantly(targetPage){
  if(!targetPage)return;
  feed.style.scrollBehavior='auto';
+ feed.style.scrollSnapType='none';
  feed.scrollTop=targetPage.offsetTop;
 }
 
@@ -892,32 +893,114 @@ html,body{height:100%;overflow:hidden}
  .page .element-face{padding:4px 14px !important;row-gap:1px !important}
 }
 
-/* Pointer-driven card swipe: capture the gesture on the card and change one page. */
-.page .card{touch-action:pan-x !important;user-select:none;-webkit-user-select:none}
+</style>
+<style>
+/* v18: the complete element page, including the mini-table, shares one swipe gesture */
+.page{touch-action:pan-x !important}
+.page .card,.page .mini-wrap{user-select:none;-webkit-user-select:none}
+.feed{
+  scroll-behavior:auto !important;
+  scroll-snap-type:none !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
+.page{scroll-snap-align:none !important;scroll-snap-stop:normal !important}
 </style>
 <script>
 (()=>{
  const feed=document.getElementById('feed');
- let start=null;
+ let gesture=null;
+
  document.addEventListener('pointerdown',e=>{
-   const card=e.target.closest('.page .card');
-   if(!card || e.pointerType==='mouse') return;
-   const page=card.closest('.page');
-   start={x:e.clientX,y:e.clientY,t:performance.now(),page};
+   if(e.pointerType!=='touch')return;
+   const page=e.target.closest('.page');
+   if(!page)return;
+   gesture={x:e.clientX,y:e.clientY,time:performance.now(),page};
  },{passive:true});
+
  document.addEventListener('pointerup',e=>{
-   if(!start)return;
-   const s=start;start=null;
-   const dx=e.clientX-s.x,dy=e.clientY-s.y,dt=performance.now()-s.t;
-   if(Math.abs(dy)<35 || Math.abs(dy)<Math.abs(dx)*1.2 || dt>1000)return;
+   if(!gesture)return;
+   const current=gesture;
+   gesture=null;
+   const dx=e.clientX-current.x;
+   const dy=e.clientY-current.y;
+   const elapsed=performance.now()-current.time;
+
+   // Short taps remain available for periodic-table buttons and Wikipedia links.
+   if(Math.abs(dy)<36 || Math.abs(dy)<Math.abs(dx)*1.2 || elapsed>1000)return;
+
    const pages=[...feed.querySelectorAll('.page')];
-   const index=pages.indexOf(s.page);
+   const index=pages.indexOf(current.page);
    if(index<0)return;
    const next=Math.max(0,Math.min(pages.length-1,index+(dy<0?1:-1)));
-   if(next!==index){
-     feed.style.scrollBehavior='auto';
-     feed.scrollTop=pages[next].offsetTop;
-   }
+   if(next===index)return;
+
+   // Disable snapping and smooth behaviour for the actual position change.
+   feed.style.scrollBehavior='auto';
+   feed.style.scrollSnapType='none';
+   feed.scrollTop=pages[next].offsetTop;
  },{passive:true});
+
+ document.addEventListener('pointercancel',()=>{gesture=null;},{passive:true});
 })();
 </script>
+
+<style>
+/* Readable trivia: left aligned, larger, regular paragraph treatment */
+.page .card-description{
+  display:flex !important;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:flex-start !important;
+  gap:5px 12px;
+  width:min(100%,920px) !important;
+  max-width:920px !important;
+  margin:8px auto 2px !important;
+  padding:0 4px !important;
+  border:0 !important;
+  text-align:left !important;
+  font-size:clamp(13px,1.7vw,16px) !important;
+  font-weight:400 !important;
+  line-height:1.45 !important;
+}
+.page .card-description span{flex:1 1 360px;text-align:left !important}
+.page .wiki-link{
+  flex:0 0 auto;
+  display:inline-block;
+  color:#132f46;
+  font-size:clamp(12px,1.45vw,14px);
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  white-space:nowrap;
+}
+
+/* Landscape: keep the description visible as a clear final row. */
+@media (orientation:landscape){
+  .page .element-face{
+    grid-template-rows:auto auto auto auto auto minmax(0,auto) !important;
+    grid-template-areas:
+      "symbol name"
+      "symbol mass"
+      "symbol category"
+      "symbol config"
+      "symbol facts"
+      "symbol desc" !important;
+    align-content:center !important;
+    row-gap:clamp(2px,.6vh,5px) !important;
+  }
+  .page .card-description{
+    grid-area:desc !important;
+    align-self:start !important;
+    margin:2px auto 0 !important;
+    font-size:clamp(12px,1.7vh,15px) !important;
+    line-height:1.35 !important;
+  }
+  .page .card-description span{flex-basis:280px}
+  .page .wiki-link{font-size:clamp(11px,1.5vh,13px)}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .page .card-description{font-size:11px !important;line-height:1.2 !important}
+  .page .card-description span{flex-basis:230px}
+}
+</style>
