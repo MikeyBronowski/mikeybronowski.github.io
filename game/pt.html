@@ -278,11 +278,16 @@ function render(){
  visible=0;
  feed.scrollTop=0;
 }
+function pageTopWithinFeed(targetPage){
+ const feedRect=feed.getBoundingClientRect();
+ const pageRect=targetPage.getBoundingClientRect();
+ return feed.scrollTop + pageRect.top - feedRect.top;
+}
 function jumpInstantly(targetPage){
  if(!targetPage)return;
  feed.style.scrollBehavior='auto';
  feed.style.scrollSnapType='none';
- feed.scrollTop=targetPage.offsetTop;
+ feed.scrollTop=pageTopWithinFeed(targetPage);
 }
 
 render();
@@ -938,7 +943,9 @@ html,body{height:100%;overflow:hidden}
    // Disable snapping and smooth behaviour for the actual position change.
    feed.style.scrollBehavior='auto';
    feed.style.scrollSnapType='none';
-   feed.scrollTop=pages[next].offsetTop;
+   const feedRect=feed.getBoundingClientRect();
+   const pageRect=pages[next].getBoundingClientRect();
+   feed.scrollTop=feed.scrollTop + pageRect.top - feedRect.top;
  },{passive:true});
 
  document.addEventListener('pointercancel',()=>{gesture=null;},{passive:true});
@@ -1106,5 +1113,27 @@ html,body{height:100%;overflow:hidden}
   }
   .page .wiki-link img{width:22px !important;height:22px !important;object-fit:contain !important}
   .page .wiki-link sup{font-size:8px !important;align-self:flex-start !important;line-height:1 !important}
+}
+</style>
+
+<style>
+/* v21: align each card to the actual scroll viewport, not document offsetTop */
+.feed{
+  position:relative !important;
+  scroll-behavior:auto !important;
+  scroll-snap-type:none !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+.page{
+  box-sizing:border-box !important;
+  height:calc(100dvh - 36px) !important;
+  min-height:calc(100dvh - 36px) !important;
+  max-height:calc(100dvh - 36px) !important;
+  margin:0 !important;
+  scroll-snap-align:none !important;
+  scroll-snap-stop:normal !important;
 }
 </style>
