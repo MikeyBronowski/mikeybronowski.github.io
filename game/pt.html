@@ -1137,3 +1137,30 @@ html,body{height:100%;overflow:hidden}
   scroll-snap-stop:normal !important;
 }
 </style>
+
+<style>
+/* v22: reserve the full glyph height before the element name */
+@media (orientation:portrait){
+  .page .symbol{
+    line-height:1.08 !important;
+    margin-top:7px !important;
+    margin-bottom:7px !important;
+    overflow:visible !important;
+  }
+  .page .name{
+    margin-top:2px !important;
+    line-height:1.08 !important;
+    position:relative !important;
+    z-index:1 !important;
+  }
+}
+@media (orientation:landscape){
+  .page .symbol{
+    line-height:1.02 !important;
+    overflow:visible !important;
+  }
+  .page .name{
+    line-height:1.08 !important;
+  }
+}
+</style>
